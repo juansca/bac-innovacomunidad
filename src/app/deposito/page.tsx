@@ -188,7 +188,6 @@ function LotsTable({ lots, empty, withAssign }: { lots: LotRow[]; empty?: string
       empty={empty ?? "No hay lotes en esta ubicación"}
       highlight={(l) => l.days !== null && l.days <= 7}
       columns={[
-        ...assignColumn,
         {
           key: "id",
           title: "Lote",
@@ -213,6 +212,7 @@ function LotsTable({ lots, empty, withAssign }: { lots: LotRow[]; empty?: string
           ),
         },
         { key: "origin", title: "Origen", render: (l) => `${donorName(s, l.donorId)} · ${l.offerId}` },
+        ...assignColumn,
       ]}
     />
   );
