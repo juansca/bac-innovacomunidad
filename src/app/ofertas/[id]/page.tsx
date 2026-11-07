@@ -53,14 +53,15 @@ export default function OfferPage() {
       />
 
       <div className="flex flex-col gap-4">
+        {/* An undecided offer shows the decision first: the chain is still empty. */}
+        {offer.status === "registered" && (can(s.role, "decideOffer") ? <DecisionForm offer={offer} /> : <Notice tone="warning">Esta oferta espera la decisión de Coordinación. Con tu rol solo podés consultarla.</Notice>)}
+
         <Card title="Cadena de cantidades">
           <QuantityChain chain={chain} unit={offer.unit} />
           <p className="mt-3 text-sm text-tinta-700">
             <strong>Situación:</strong> {stage.text}.{offer.flow && <> Recorrido: {FLOW[offer.flow].text}.</>}
           </p>
         </Card>
-
-        {offer.status === "registered" && (can(s.role, "decideOffer") ? <DecisionForm offer={offer} /> : <Notice tone="warning">Esta oferta espera la decisión de Coordinación. Con tu rol solo podés consultarla.</Notice>)}
 
         {offer.status === "accepted" && !pickup && (can(s.role, "registerPickup") ? <PickupForm offer={offer} /> : <Notice tone="neutral">Retiro pendiente. Lo registra Logística al pasar por el punto oferente.</Notice>)}
 

@@ -54,6 +54,13 @@ Decisiones, supuestos y pendientes del prototipo navegable. Fuente de verdad del
 
 Donantes y comedores no tienen cuenta.
 
+## Ajustes tras el QA independiente (7 de noviembre)
+
+- Los escenarios que atraviesan varias funciones (entrega parcial, paso breve, lotes por vencer) abren como Coordinación, que puede hacer todos los pasos; el resto abre con el rol que realmente ejecuta la acción. Donde una acción no está disponible para el rol, la pantalla lo dice y sugiere cambiarlo.
+- En la ficha, la columna «Confirmó recibir» muestra «Pendiente» (no la etiqueta del despacho) hasta que hay confirmación, y debajo la observación de la entrega si la hubo.
+- El historial separa Rol y Motivo en columnas propias. Inicio solo muestra las acciones que el rol puede hacer y aclara que donantes y comedores no tienen cuenta.
+- Desde «Por vencer» cada lote tiene «Asignar desde el Banco», que abre la asignación con ese artículo precargado.
+
 ## Verificación
 
 - `npm test`: tests de reglas de dominio, reductor y consistencia de la semilla.
@@ -64,3 +71,4 @@ Donantes y comedores no tienen cuenta.
 
 - **SIBAC.** La investigación encontró un proyecto final de la UTN FRC (2025) para el mismo Banco (ingreso, pedidos, decomisos, remitos). No se sabe si está en producción. Conviene preguntarlo antes de la reunión y decidir cómo se posiciona la propuesta (ver `docs/investigacion.md`).
 - **Vercel.** La CLI no tenía sesión iniciada al momento de desplegar; hace falta `vercel login` con la cuenta personal antes del deploy de preview.
+- **GitHub.** El remoto `juansca/bac-innovacomunidad` existe y está vacío, pero la sesión local de `gh` y la clave SSH pertenecen a la cuenta `juanscavuzzo-cmd`, que no tiene permiso de escritura sobre ese repositorio. El commit inicial quedó hecho en la rama `main` local; falta autenticarse como `juansca` (o darle acceso a la otra cuenta) para hacer el push.

@@ -202,7 +202,11 @@ export function Table<T>({ columns, rows, rowKey, empty = "No hay registros", hi
 
 export function Tabs({ tabs, active, onChange }: { tabs: { id: string; title: string; count?: number }[]; active: string; onChange: (id: string) => void }) {
   return (
-    <div role="tablist" aria-label="Secciones" className="-mx-4 mb-4 flex gap-1 overflow-x-auto border-b border-crema-200 px-4 sm:mx-0 sm:px-0">
+    <div
+      role="tablist"
+      aria-label="Secciones"
+      className="relative -mx-4 mb-4 flex gap-1 overflow-x-auto border-b border-crema-200 px-4 pr-10 sm:mx-0 sm:px-0 sm:pr-0 after:pointer-events-none after:sticky after:right-0 after:-ml-8 after:w-8 after:shrink-0 after:bg-gradient-to-l after:from-crema-50 after:content-[''] sm:after:hidden"
+    >
       {tabs.map((t) => {
         const isActive = t.id === active;
         return (
@@ -212,16 +216,25 @@ export function Tabs({ tabs, active, onChange }: { tabs: { id: string; title: st
             type="button"
             aria-selected={isActive}
             tabIndex={isActive ? 0 : -1}
+            data-tab={t.id}
             onClick={() => onChange(t.id)}
             onKeyDown={(ev) => {
               const i = tabs.findIndex((x) => x.id === active);
-              if (ev.key === "ArrowRight") onChange(tabs[(i + 1) % tabs.length].id);
-              if (ev.key === "ArrowLeft") onChange(tabs[(i - 1 + tabs.length) % tabs.length].id);
+              const next = ev.key === "ArrowRight" ? tabs[(i + 1) % tabs.length] : ev.key === "ArrowLeft" ? tabs[(i - 1 + tabs.length) % tabs.length] : null;
+              if (!next) return;
+              ev.preventDefault();
+              onChange(next.id);
+              ev.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-tab="${next.id}"]`)?.focus();
             }}
             className={cx("min-h-11 whitespace-nowrap border-b-4 px-3 py-2 font-semibold", isActive ? "border-tierra-500 text-verde-950" : "border-transparent text-tinta-500 hover:text-verde-900")}
           >
             {t.title}
-            {t.count !== undefined && <span className="ml-1 rounded-full bg-crema-200 px-2 text-sm text-tinta-700">{t.count}</span>}
+            {t.count !== undefined && (
+              <>
+                {" "}
+                <span className="rounded-full bg-crema-200 px-2 text-sm text-tinta-700">{t.count}</span>
+              </>
+            )}
           </button>
         );
       })}

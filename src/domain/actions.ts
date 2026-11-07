@@ -113,6 +113,10 @@ export function apply(state: State, action: Action, meta: Meta): State {
   };
   const orgName = (id: string) => find(s.organizations, id, "la organización").name;
   const productName = (id: string) => find(s.products, id, "el artículo").name;
+  const qtyText = (productId: string, qty: number) => {
+    const p = find(s.products, productId, "el artículo");
+    return `${qty} ${UNIT_TEXT[p.unit]} de ${p.name}`;
+  };
 
   switch (action.type) {
     case "switchRole": {
@@ -297,7 +301,7 @@ export function apply(state: State, action: Action, meta: Meta): State {
       });
       const d = { id: nextId(s, "DS"), organizationId: order.organizationId, orderId: order.id, flow: "warehouse" as const, date: today, lines, responsible: action.responsible, vehicle: action.vehicle, status: "prepared" as const, destinationChanges: [] };
       s.dispatches.push(d);
-      log("dispatch", d.id, `Despacho preparado para ${orgName(order.organizationId)}: ${lines.map((l) => `${l.qty} de ${productName(l.productId)} (lote ${l.lotId})`).join(", ")}`);
+      log("dispatch", d.id, `Despacho preparado para ${orgName(order.organizationId)}: ${lines.map((l) => `${qtyText(l.productId, l.qty)} (lote ${l.lotId})`).join(", ")}`);
       return s;
     }
 
@@ -373,7 +377,7 @@ export function apply(state: State, action: Action, meta: Meta): State {
       require(action.reason.trim(), "La devolución requiere un motivo");
       const ret = { id: nextId(s, "DV"), deliveryId: delivery.id, organizationId: delivery.organizationId, productId: action.productId, lotId: line.lotId, qty: action.qty, reason: action.reason, date: today, recordedBy: user, status: "pending_review" as const };
       s.returns.push(ret);
-      log("return", ret.id, `Devolución de ${action.qty} de ${productName(action.productId)} desde ${orgName(delivery.organizationId)}; pendiente de revisión en depósito`, action.reason);
+      log("return", ret.id, `Devolución de ${qtyText(action.productId, action.qty)} desde ${orgName(delivery.organizationId)}; pendiente de revisión en depósito`, action.reason);
       return s;
     }
 
@@ -390,7 +394,7 @@ export function apply(state: State, action: Action, meta: Meta): State {
       }
       ret.status = "reviewed";
       ret.review = { date: meta.now, user, fitQty: action.fitQty, discardedQty: discarded, note: action.note };
-      log("return", ret.id, `Devolución revisada: ${action.fitQty} vuelven al lote ${ret.lotId ?? "—"}, ${discarded} descartados`, action.note || undefined);
+      log("return", ret.id, `Devolución revisada: ${qtyText(ret.productId, action.fitQty)} vuelven al lote ${ret.lotId ?? "—"}, ${discarded} descartados`, action.note || undefined);
       return s;
     }
 

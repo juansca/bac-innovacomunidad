@@ -164,7 +164,7 @@ export default function NewOfferPage() {
           </Card>
           <Card title="Canal">
             <div className="flex flex-col gap-3">
-              <Field label="Por dónde llegó" required>
+              <Field label="Canal por el que llegó" required>
                 {(id) => (
                   <Select id={id} value={channel} onChange={(ev) => setChannel(ev.target.value)}>
                     {CHANNELS.map((c) => (

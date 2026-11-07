@@ -74,20 +74,12 @@ export default function HistoryPage() {
         empty="No hay entradas con ese filtro"
         columns={[
           { key: "date", title: "Fecha y hora", render: (h) => <span className="whitespace-nowrap tabular-nums">{formatDateTime(h.date)}</span> },
-          { key: "user", title: "Usuario", render: (h) => `${h.user} · ${ROLE_NAME[h.role]}` },
+          { key: "user", title: "Usuario", render: (h) => h.user },
+          { key: "role", title: "Rol", render: (h) => ROLE_NAME[h.role] },
           { key: "action", title: "Acción", render: (h) => <Tag>{ACTION_DESCRIPTION[h.action] ?? h.action}</Tag> },
           { key: "entity", title: "Entidad", render: (h) => `${ENTITY_NAME[h.entity] ?? h.entity} ${h.entityId}` },
-          {
-            key: "detail",
-            title: "Detalle",
-            isTitle: true,
-            render: (h) => (
-              <span>
-                {h.detail}
-                {h.reason && <span className="block text-sm italic text-tinta-700">Motivo: {h.reason}</span>}
-              </span>
-            ),
-          },
+          { key: "detail", title: "Detalle", isTitle: true, render: (h) => h.detail },
+          { key: "reason", title: "Motivo", render: (h) => (h.reason ? <span className="italic">{h.reason}</span> : <span className="text-tinta-300">—</span>) },
         ]}
       />
     </>

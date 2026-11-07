@@ -93,6 +93,9 @@ export function DispatchCard({ dispatch: d, showOrganization = true }: { dispatc
           <Notice tone="error">{error}</Notice>
         </div>
       )}
+      {d.status !== "delivered" && !can(s.role, "confirmDelivery") && (
+        <p className="mt-2 text-sm text-tinta-500">La confirmación en destino la registran Logística o Atención a organizaciones (cambiá el rol arriba).</p>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
         {d.status === "prepared" && can(s.role, "markDispatch") && (
           <Button small variant="secondary" onClick={markInTransit}>

@@ -225,9 +225,10 @@ function MovementsTable({ movements }: { movements: Movement[] }) {
               <span>
                 {formatQty(m.confirmed, productUnit(s, m.productId))}
                 {m.assigned !== m.confirmed && <span className="block text-sm text-ambar-700">{differenceText(m.assigned, m.confirmed, productUnit(s, m.productId))}</span>}
+                {m.note && <span className="block text-sm text-tinta-500">{m.note}</span>}
               </span>
             ) : m.dispatchStatus ? (
-              <Tag tone={DISPATCH_STATUS[m.dispatchStatus].tone}>{DISPATCH_STATUS[m.dispatchStatus].text}</Tag>
+              <span className="text-tinta-500">Pendiente</span>
             ) : (
               "—"
             ),

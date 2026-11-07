@@ -70,7 +70,9 @@ export function Shell({ children }: { children: ReactNode }) {
             </span>
             <span className="min-w-0">
               <span className="block truncate text-[15px]">Banco de Alimentos Córdoba</span>
-              <span className="block truncate text-xs font-normal text-verde-200">Plataforma de gestión · prototipo con datos simulados</span>
+              <span className="block truncate text-xs font-normal text-verde-200">
+                <span className="hidden sm:inline">Plataforma de gestión · </span>Prototipo con datos simulados
+              </span>
             </span>
           </Link>
           <div className="ml-auto hidden items-center gap-3 md:flex">

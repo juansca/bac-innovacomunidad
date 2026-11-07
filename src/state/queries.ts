@@ -67,6 +67,7 @@ export interface Movement {
   lots: string[];
   flow: Dispatch["flow"] | undefined;
   confirmed?: number;
+  note?: string;
   dispatchStatus?: Dispatch["status"];
   orderStatus?: OrderStatus;
   balance?: number;
@@ -89,6 +90,7 @@ export function organizationMovements(s: State, organizationId: string): Movemen
         lots: [...new Set(dispatchLines.map((l) => l.lotId).filter((x): x is string => !!x))],
         flow: "warehouse",
         confirmed: summary.deliveries.length ? line.confirmed : undefined,
+        note: summary.deliveries.flatMap((d) => d.lines).filter((l) => l.orderLineId === line.id && l.note).map((l) => l.note).join("; ") || undefined,
         dispatchStatus: dispatchLines.at(-1)?.dispatch.status,
         orderStatus: summary.status,
         balance: line.balance,
@@ -109,6 +111,7 @@ export function organizationMovements(s: State, organizationId: string): Movemen
           lots: l.lotId ? [l.lotId] : [],
           flow: d.flow,
           confirmed: delivery?.lines.find((x) => x.productId === l.productId)?.confirmedQty,
+          note: delivery?.lines.find((x) => x.productId === l.productId)?.note,
           dispatchStatus: d.status,
         });
       }

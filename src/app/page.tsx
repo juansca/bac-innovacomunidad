@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useAppState } from "@/state/provider";
 import { donorName, orgName, productName, todayPending } from "@/state/queries";
 import { DISPATCH_STATUS, formatDate, formatLongDate, formatQty } from "@/domain/labels";
-import { ROLE_NAME } from "@/domain/permissions";
+import { ROLE_NAME, can } from "@/domain/permissions";
 import { Card, Empty, LinkButton, PageHeader, Stat, Tag } from "@/components/ui";
 
 export default function HomePage() {
@@ -17,8 +17,8 @@ export default function HomePage() {
         subtitle={`Estás como ${s.users[s.role]} (${ROLE_NAME[s.role]}). Cambiá el rol arriba para ver qué puede hacer cada función.`}
         actions={
           <>
-            <LinkButton href="/ofertas/nueva">Registrar oferta</LinkButton>
-            <LinkButton href="/pedidos/nuevo">Registrar pedido</LinkButton>
+            {can(s.role, "registerOffer") && <LinkButton href="/ofertas/nueva">Registrar oferta</LinkButton>}
+            {can(s.role, "createOrder") && <LinkButton href="/pedidos/nuevo">Registrar pedido</LinkButton>}
           </>
         }
       />
@@ -117,6 +117,7 @@ export default function HomePage() {
               </Link>
               , cada uno con un botón «Probar».
             </li>
+            <li>Donantes y comedores no tienen cuenta: el equipo del Banco registra por ellos. Los cuatro roles del selector son funciones internas del Banco.</li>
             <li>Si algo quedó a medias, usá «Restaurar demo» arriba para volver al estado inicial.</li>
           </ul>
         </Card>

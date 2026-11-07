@@ -6,7 +6,7 @@ import { useAppState } from "@/state/provider";
 import { donorName, productName, productStock, productUnit, todayPending } from "@/state/queries";
 import { lotStock, daysToExpiry, isExpired, sortFEFO } from "@/domain/rules";
 import { STORAGE, expiryTone, formatByUnit, formatDate, formatQty } from "@/domain/labels";
-import { canView } from "@/domain/permissions";
+import { can, canView } from "@/domain/permissions";
 import { Button, Field, LinkButton, Notice, PageHeader, Select, Stat, Table, Tabs, Tag, downloadCSV } from "@/components/ui";
 
 const VIEWS = [
@@ -137,14 +137,11 @@ export default function WarehousePage() {
       {view === "por-vencer" && (
         <>
           <Notice tone="warning" title="Sugerencia del sistema">
-            Estos lotes vencen en una semana o menos. El sistema los propone primero al reservar (FEFO); la decisión de a qué organización asignarlos es del Banco. Podés iniciar una{" "}
-            <Link href="/pedidos/nuevo?origen=banco" className="underline">
-              asignación desde el Banco
-            </Link>
-            .
+            Estos lotes vencen en una semana o menos. El sistema los propone primero al reservar (FEFO); la decisión de a qué organización asignarlos es del Banco.
+            {can(s.role, "createOrder") ? " Desde cada lote podés iniciar una asignación del Banco con ese artículo." : " Las asignaciones las inicia Coordinación o Atención a organizaciones."}
           </Notice>
           <div className="mt-3">
-            <LotsTable lots={expiring} empty="No hay lotes por vencer en los próximos 7 días" />
+            <LotsTable lots={expiring} empty="No hay lotes por vencer en los próximos 7 días" withAssign />
           </div>
         </>
       )}
@@ -181,8 +178,9 @@ export default function WarehousePage() {
 
 type LotRow = ReturnType<typeof lotStock> & { id: string; productId: string; locationId: string; expiry?: string; donorId: string; offerId: string; days: number | null; expired: boolean };
 
-function LotsTable({ lots, empty }: { lots: LotRow[]; empty?: string }) {
+function LotsTable({ lots, empty, withAssign }: { lots: LotRow[]; empty?: string; withAssign?: boolean }) {
   const { state: s } = useAppState();
+  const assignColumn = withAssign && can(s.role, "createOrder") ? [{ key: "assign", title: "", render: (l: LotRow) => (l.available > 0 ? <LinkButton small href={`/pedidos/nuevo?origen=banco&articulo=${l.productId}`}>Asignar desde el Banco</LinkButton> : null) }] : [];
   return (
     <Table
       rows={lots}
@@ -190,6 +188,7 @@ function LotsTable({ lots, empty }: { lots: LotRow[]; empty?: string }) {
       empty={empty ?? "No hay lotes en esta ubicación"}
       highlight={(l) => l.days !== null && l.days <= 7}
       columns={[
+        ...assignColumn,
         {
           key: "id",
           title: "Lote",

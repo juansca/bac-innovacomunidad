@@ -17,7 +17,8 @@ export default function NewOrderPage() {
   const eligible = s.organizations.filter((o) => o.linkStatus !== "inactive");
   const [organizationId, setOrganizationId] = useState(params.get("organizacion") ?? eligible[0]?.id ?? "");
   const [channel, setChannel] = useState(CHANNELS[0]);
-  const [lines, setLines] = useState<{ productId: string; qty: string }[]>([{ productId: s.products[0]?.id ?? "", qty: "" }]);
+  const preselected = s.products.find((p) => p.id === params.get("articulo"))?.id ?? s.products[0]?.id ?? "";
+  const [lines, setLines] = useState<{ productId: string; qty: string }[]>([{ productId: preselected, qty: "" }]);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
 

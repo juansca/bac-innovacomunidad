@@ -45,7 +45,7 @@ const GROUPS: Group[] = [
         name: "Saber qué recibió un comedor",
         role: "org_support",
         problem: "Hoy, para conocer la situación de un comedor, el equipo tiene que reunir su ficha, sus pedidos y sus entregas desde planillas distintas. Una sola ficha reúne qué pidió, qué se le asignó, de qué lote provino y cuánto confirmó recibir.",
-        requirements: [1, 3, 2],
+        requirements: [1, 3],
         steps: [
           "Abrí la ficha del Comedor Manos a la Olla (ORG-007).",
           "En «Resumen», recorré los indicadores y la tabla «¿Qué recibió este comedor?»: fecha, origen, artículo, lo que pidió, lo asignado o despachado, el lote de origen, lo que confirmó recibir y el estado.",
@@ -83,7 +83,7 @@ const GROUPS: Group[] = [
       {
         id: "entrega-parcial",
         name: "Completar un pedido con entrega parcial",
-        role: "warehouse",
+        role: "coordination",
         problem: "Cuando falta un artículo, el saldo pendiente se pierde entre planillas y nadie sabe si el comedor sigue esperando. El sistema conserva el saldo y permite completarlo con otro lote cuando llega.",
         requirements: [3],
         steps: [
@@ -138,7 +138,7 @@ const GROUPS: Group[] = [
           "En Ofertas, tocá «Registrar oferta» y elegí el oferente y el punto de retiro.",
           "Indicá producto, descripción declarada, cantidad y unidad.",
           "Cargá conservación y vencimiento si corresponde, y la ventana de retiro.",
-          "Marcá si es una oferta puntual o una recolección habitual; anotá el canal y la referencia.",
+          "En «Tipo», marcá si es una oferta puntual o una recolección habitual; anotá el canal por el que llegó y la referencia.",
           "Tocá «Registrar oferta»: queda «Por decidir».",
         ],
       },
@@ -180,7 +180,7 @@ const GROUPS: Group[] = [
       {
         id: "paso-breve",
         name: "Con paso breve: entra y sale el mismo día",
-        role: "logistics",
+        role: "coordination",
         problem: "Frutas y verduras se reparten el mismo día, pero si se cargan como ingreso queda un saldo de depósito ficticio. El tránsito se distingue del acopio.",
         requirements: [3, 5],
         steps: [
@@ -242,7 +242,7 @@ const GROUPS: Group[] = [
       {
         id: "lote-por-vencer",
         name: "Ver los lotes por vencer",
-        role: "warehouse",
+        role: "coordination",
         problem: "Los vencimientos se descubren tarde, al revisar el galpón. El sistema destaca lo que vence en 7 días o menos y sugiere asignarlo.",
         requirements: [5],
         steps: [
@@ -323,7 +323,7 @@ const GROUPS: Group[] = [
           "Abrí el mapa.",
           "Mirá las organizaciones por estado del vínculo y los puntos de retiro de los donantes.",
           "La ruta de hoy aparece dibujada en el orden que fijó el equipo.",
-          "Tocá un punto para ir a su ficha.",
+          "Tocá una organización o un punto de retiro para abrir su ficha.",
         ],
       },
     ],
@@ -501,7 +501,7 @@ export default function UseCasesPage() {
         <ul className="flex flex-wrap gap-x-4 gap-y-2">
           {TOC.map((t) => (
             <li key={t.href}>
-              <a href={t.href} className="text-[15px] font-semibold text-verde-900 underline-offset-4 hover:underline">
+              <a href={t.href} className="inline-block py-2 text-[15px] font-semibold text-verde-900 underline-offset-4 hover:underline">
                 {t.text}
               </a>
             </li>

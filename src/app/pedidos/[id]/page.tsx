@@ -73,7 +73,7 @@ export default function OrderPage() {
             )}
             {isOpen && dispatches.length === 0 && can(s.role, "cancelOrder") && (
               <Button variant="danger" onClick={() => setCancelling((v) => !v)}>
-                Cancelar pedido
+                {order.origin === "bank" ? "Cancelar asignación" : "Cancelar pedido"}
               </Button>
             )}
           </>
@@ -89,7 +89,7 @@ export default function OrderPage() {
       )}
 
       {cancelling && (
-        <Card title="Cancelar el pedido" className="mb-4 border-rojo-700/40">
+        <Card title={order.origin === "bank" ? "Cancelar la asignación" : "Cancelar el pedido"} className="mb-4 border-rojo-700/40">
           <p className="mb-3 text-sm text-tinta-700">Se liberan las reservas activas. Queda registrado quién canceló, cuándo y por qué.</p>
           <Field label="Motivo" required>{(fid) => <Textarea id={fid} value={cancelReason} onChange={(ev) => setCancelReason(ev.target.value)} />}</Field>
           <div className="mt-3 flex justify-end gap-2">
