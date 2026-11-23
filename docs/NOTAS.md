@@ -66,9 +66,17 @@ Donantes y comedores no tienen cuenta.
 - `npm test`: tests de reglas de dominio, reductor y consistencia de la semilla.
 - `npx tsc --noEmit`, `npm run lint`, `npm run build`.
 - `scripts/screenshots.mjs` (Playwright, devDependency) saca capturas de escritorio (1280 px) y celular (375 px) y avisa si hay desborde horizontal o errores de consola. Playwright se instaló solo para verificar; no forma parte de la app.
+- `scripts/e2e-smoke.mjs <url>` recorre 12 flujos clave (cadena 100→90→50+40, recepción con rechazo, FEFO, tope de reserva, devolución, visibilidad por rol, pedido parcial) y falla si alguno no se cumple o hay errores de página.
+
+## Despliegue (7 de noviembre)
+
+- Vercel, cuenta personal `juansca1229` (usuario `juansca1229-1578`), equipo Hobby `innova-comunidad`, proyecto `bac-innovacomunidad`. Vinculado por el usuario con `vercel link` interactivo (sin `--yes`), sin conexión Git automática: los deploys se hacen a mano con la CLI para controlar el orden preview → producción.
+- Vercel asigna el primer deploy de un proyecto nuevo a producción, así que no hubo un preview separado para el primer envío; la verificación se hizo sobre la URL pública de producción. Los deploys siguientes sin `--prod` sí serán previews.
+- URL pública: `https://bac-innovacomunidad.vercel.app` (catálogo en `/casos`). La URL cruda del despliegue (`*-innova-comunidad.vercel.app`) tiene protección con login de Vercel; el dominio público no.
+- Verificado en producción: `e2e-smoke` 12/12, capturas de 12 pantallas en escritorio y celular sin desborde ni errores de consola, respuestas 200 en `/`, `/casos` y `/demo/ficha-comedor`.
+- `vercel link` creó `.env.local` con un `VERCEL_OIDC_TOKEN`; está ignorado por git junto con `.vercel/`.
 
 ## Pendientes / decisiones del usuario
 
 - **SIBAC.** La investigación encontró un proyecto final de la UTN FRC (2025) para el mismo Banco (ingreso, pedidos, decomisos, remitos). No se sabe si está en producción. Conviene preguntarlo antes de la reunión y decidir cómo se posiciona la propuesta (ver `docs/investigacion.md`).
-- **Vercel.** La CLI no tenía sesión iniciada al momento de desplegar; hace falta `vercel login` con la cuenta personal antes del deploy de preview.
 - **GitHub.** El remoto `juansca/bac-innovacomunidad` existe y está vacío, pero la sesión local de `gh` y la clave SSH pertenecen a la cuenta `juanscavuzzo-cmd`, que no tiene permiso de escritura sobre ese repositorio. El commit inicial quedó hecho en la rama `main` local; falta autenticarse como `juansca` (o darle acceso a la otra cuenta) para hacer el push.
