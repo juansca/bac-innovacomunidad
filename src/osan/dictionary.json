@@ -1,0 +1,1718 @@
+{
+  "version": "2.0",
+  "tables": [
+    {
+      "name": "children",
+      "sheet": "Ninos",
+      "grain": "Un niño con identificador estable",
+      "primary_key": "child_id",
+      "fields": [
+        {
+          "name": "child_id",
+          "label": "ID del niño",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño",
+          "description": "Identificador seudonimizado permanente.",
+          "rule": "Único; no contiene DNI ni nombre.",
+          "options": []
+        },
+        {
+          "name": "birth_date",
+          "label": "Fecha de nacimiento",
+          "type": "date",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño",
+          "description": "Fecha original conocida.",
+          "rule": "Obligatoria para edad exacta; si aproximada, no inventar día.",
+          "options": []
+        },
+        {
+          "name": "birth_date_precision",
+          "label": "Precisión fecha nacimiento",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño",
+          "description": "Precisión documentada de la fecha.",
+          "rule": "EXACT habilita edad exacta. MONTH/YEAR/UNKNOWN requieren protocolo de incertidumbre.",
+          "options": [
+            "EXACT",
+            "MONTH",
+            "YEAR",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "sex_for_growth_reference",
+          "label": "Sexo para referencia antropométrica",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño",
+          "description": "Variable requerida por la referencia de crecimiento.",
+          "rule": "No inferir por nombre ni usar como identidad de género. UNKNOWN impide cálculo que la requiera.",
+          "options": [
+            "FEMALE",
+            "MALE",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "enrollment_date",
+          "label": "Fecha de incorporación",
+          "type": "date",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño",
+          "description": "Inicio del registro del niño en el observatorio.",
+          "rule": "Inicio del registro en observatorio; una observación importada puede ser anterior. No usar como comienzo automático de seguimiento histórico.",
+          "options": []
+        },
+        {
+          "name": "record_status",
+          "label": "Estado del registro",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño",
+          "description": "Estado actual del registro.",
+          "rule": "Estado operativo actual; no reconstruir denominadores históricos a partir de este campo. Usar asignaciones fechadas.",
+          "options": [
+            "ACTIVE",
+            "INACTIVE",
+            "REVIEW"
+          ]
+        },
+        {
+          "name": "source_record_id",
+          "label": "ID de origen",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño",
+          "description": "Referencia al registro de origen.",
+          "rule": "El sistema de origen se conserva en metadatos de importación; no reemplaza child_id.",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "dining_sites",
+      "sheet": "Comedores",
+      "grain": "Un comedor o sede física",
+      "primary_key": "dining_site_id",
+      "fields": [
+        {
+          "name": "dining_site_id",
+          "label": "ID del comedor",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Clave interna del lugar físico.",
+          "rule": "Una organización puede tener varias sedes. Si la sede física se traslada, registrar otra sede/versión geográfica; no desplazar retrospectivamente puntos históricos.",
+          "options": []
+        },
+        {
+          "name": "organization_id",
+          "label": "ID de organización",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Organización que administra la sede.",
+          "rule": "Clave distinta de dining_site_id.",
+          "options": []
+        },
+        {
+          "name": "site_name",
+          "label": "Nombre del comedor",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Denominación institucional.",
+          "rule": "No es clave única.",
+          "options": []
+        },
+        {
+          "name": "locality",
+          "label": "Localidad",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Localidad del establecimiento.",
+          "rule": "Normalizar contra catálogo territorial.",
+          "options": []
+        },
+        {
+          "name": "neighborhood",
+          "label": "Barrio",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Barrio declarado o verificado.",
+          "rule": "No atribuirlo a residencia de niños.",
+          "options": []
+        },
+        {
+          "name": "latitude",
+          "label": "Latitud de la sede",
+          "type": "decimal",
+          "unit": "grados",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Coordenada geográfica de la sede.",
+          "rule": "Entre -90 y 90; requerida junto a longitud para mapa.",
+          "options": []
+        },
+        {
+          "name": "longitude",
+          "label": "Longitud de la sede",
+          "type": "decimal",
+          "unit": "grados",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Coordenada geográfica de la sede.",
+          "rule": "Entre -180 y 180; no calcular distancia euclidiana en grados.",
+          "options": []
+        },
+        {
+          "name": "coordinate_crs",
+          "label": "CRS de las coordenadas",
+          "type": "text",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "CRS explícito de almacenamiento geográfico.",
+          "rule": "EPSG:4326 propuesto para latitud/longitud; reproyectar para cálculo métrico.",
+          "options": []
+        },
+        {
+          "name": "geocode_quality",
+          "label": "Calidad de localización",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Grado de verificación espacial.",
+          "rule": "Una coordenada ausente no se reemplaza por cero.",
+          "options": [
+            "VERIFIED",
+            "GEOCODED",
+            "APPROXIMATE",
+            "MISSING"
+          ]
+        },
+        {
+          "name": "crm_system",
+          "label": "Sistema CRM de origen",
+          "type": "text",
+          "unit": "",
+          "required": "Futuro",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Nombre/namespace del sistema del Banco.",
+          "rule": "No se implementa conexión en esta versión.",
+          "options": []
+        },
+        {
+          "name": "crm_entity_id",
+          "label": "ID equivalente en CRM",
+          "type": "text",
+          "unit": "",
+          "required": "Futuro",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Clave externa candidata para vincular al Banco.",
+          "rule": "Validar si representa organización o sede.",
+          "options": []
+        },
+        {
+          "name": "crm_mapping_level",
+          "label": "Nivel del ID CRM",
+          "type": "category",
+          "unit": "",
+          "required": "Futuro",
+          "kind": "capturado",
+          "level": "Comedor",
+          "description": "Unidad que identifica la clave externa.",
+          "rule": "No repartir entregas de una organización entre sedes sin criterio validado.",
+          "options": [
+            "SITE",
+            "ORGANIZATION",
+            "UNKNOWN"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "child_assignments",
+      "sheet": "Asignaciones",
+      "grain": "Una asignación principal de un niño a un comedor durante un intervalo",
+      "primary_key": "assignment_id",
+      "fields": [
+        {
+          "name": "assignment_id",
+          "label": "ID de asignación",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-comedor",
+          "description": "Identifica un episodio de pertenencia.",
+          "rule": "Único.",
+          "options": []
+        },
+        {
+          "name": "child_id",
+          "label": "ID del niño",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-comedor",
+          "description": "Niño asignado.",
+          "rule": "Debe existir en children.",
+          "options": []
+        },
+        {
+          "name": "dining_site_id",
+          "label": "ID del comedor",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-comedor",
+          "description": "Comedor principal del período.",
+          "rule": "Debe existir en dining_sites.",
+          "options": []
+        },
+        {
+          "name": "valid_from",
+          "label": "Inicio de asignación",
+          "type": "date",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-comedor",
+          "description": "Inicio incluido.",
+          "rule": "Inicio incluido si conocido; nulo con calidad UNKNOWN/UNCERTAIN. No puede ser posterior al fin.",
+          "options": []
+        },
+        {
+          "name": "valid_to",
+          "label": "Fin de asignación",
+          "type": "date",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño-comedor",
+          "description": "Fin excluido; vacío indica asignación abierta.",
+          "rule": "Fin excluido. Vacío con EXACT significa abierto; con UNKNOWN/UNCERTAIN no demuestra vigencia.",
+          "options": []
+        },
+        {
+          "name": "temporal_quality",
+          "label": "Certeza del vínculo temporal",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-comedor",
+          "description": "",
+          "rule": "Sólo EXACT habilita pertenencia inequívoca al corte; fin abierto debe ser conocido, no confundirse con desconocido.",
+          "options": [
+            "EXACT",
+            "UNCERTAIN",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "recorded_at",
+          "label": "Fecha de incorporación del vínculo",
+          "type": "datetime",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-comedor",
+          "description": "",
+          "rule": "Permite detectar vínculos incorporados tardíamente.",
+          "options": []
+        },
+        {
+          "name": "source_record_id",
+          "label": "Procedencia del vínculo",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño-comedor",
+          "description": "",
+          "rule": "Conservar registro o documento de respaldo.",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "child_household_memberships",
+      "sheet": "Nino_hogar",
+      "grain": "Un vínculo principal niño-hogar durante un intervalo",
+      "primary_key": "membership_id",
+      "fields": [
+        {
+          "name": "membership_id",
+          "label": "ID de vínculo niño-hogar",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-hogar-período",
+          "description": "",
+          "rule": "Único.",
+          "options": []
+        },
+        {
+          "name": "child_id",
+          "label": "ID estable del niño",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-hogar-período",
+          "description": "",
+          "rule": "Debe existir en children.",
+          "options": []
+        },
+        {
+          "name": "household_id",
+          "label": "ID estable del hogar",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-hogar-período",
+          "description": "",
+          "rule": "Se comparte entre hermanos; no cambia porque se realiza otra encuesta.",
+          "options": []
+        },
+        {
+          "name": "valid_from",
+          "label": "Inicio de pertenencia",
+          "type": "date",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-hogar-período",
+          "description": "",
+          "rule": "Inicio incluido; no inventar fecha para vínculos históricos desconocidos.",
+          "options": []
+        },
+        {
+          "name": "valid_to",
+          "label": "Fin de pertenencia",
+          "type": "date",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño-hogar-período",
+          "description": "",
+          "rule": "Fin excluido. Vacío significa abierto sólo con temporal_quality=EXACT.",
+          "options": []
+        },
+        {
+          "name": "temporal_quality",
+          "label": "Certeza temporal del vínculo",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-hogar-período",
+          "description": "",
+          "rule": "Un solo hogar principal por niño/instante; incertidumbre impide vínculo automático.",
+          "options": [
+            "EXACT",
+            "UNCERTAIN",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "recorded_at",
+          "label": "Fecha de incorporación del vínculo",
+          "type": "datetime",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-hogar-período",
+          "description": "",
+          "rule": "Preservar cargas tardías.",
+          "options": []
+        },
+        {
+          "name": "source_record_id",
+          "label": "Procedencia del vínculo",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño-hogar-período",
+          "description": "",
+          "rule": "Identificar evidencia del vínculo histórico.",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "assessments",
+      "sheet": "Evaluaciones",
+      "grain": "Una revisión registrada de un evento de evaluación de un niño",
+      "primary_key": "assessment_id",
+      "fields": [
+        {
+          "name": "assessment_id",
+          "label": "ID de evaluación",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "ID único de esta revisión del evento.",
+          "rule": "assessment_event_id permanece estable entre correcciones; nueva medición implica nuevo evento.",
+          "options": []
+        },
+        {
+          "name": "child_id",
+          "label": "ID del niño",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Niño evaluado.",
+          "rule": "Debe coincidir con el niño de assignment_id.",
+          "options": []
+        },
+        {
+          "name": "assignment_id",
+          "label": "Asignación al evaluar",
+          "type": "text",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Comedor pertinente a la fecha de medición.",
+          "rule": "Asignación documentada compatible con fecha/intervalo de medición. Si desconocida conservar nulo; no usar comedor actual retrospectivamente.",
+          "options": []
+        },
+        {
+          "name": "assessment_date",
+          "label": "Fecha de evaluación",
+          "type": "date",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Fecha real de observación.",
+          "rule": "Fecha observada sólo si precisión EXACT; con MONTH/YEAR conservar texto y límites. No usar fecha de carga como observación.",
+          "options": []
+        },
+        {
+          "name": "household_survey_id",
+          "label": "Encuesta socioeconómica vinculada",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Encuesta específica del hogar del niño al evaluar.",
+          "rule": "Referencia histórica explícita a encuesta compatible al evaluar. No se reemplaza por una encuesta posterior; no limita acceso a otras encuestas.",
+          "options": []
+        },
+        {
+          "name": "weight_kg",
+          "label": "Peso observado",
+          "type": "decimal",
+          "unit": "kg",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Medida cruda de peso.",
+          "rule": "Mayor que cero si observado; vacío es faltante, nunca peso cero.",
+          "options": []
+        },
+        {
+          "name": "length_height_cm",
+          "label": "Longitud o talla observada",
+          "type": "decimal",
+          "unit": "cm",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Medida cruda conservada sin sobrescribirla por ajuste.",
+          "rule": "Mayor que cero; requiere posición.",
+          "options": []
+        },
+        {
+          "name": "measurement_position",
+          "label": "Posición de medición",
+          "type": "category",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Técnica de talla o longitud.",
+          "rule": "Aplicar ajustes sólo mediante protocolo versionado.",
+          "options": [
+            "RECUMBENT",
+            "STANDING",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "oedema_status",
+          "label": "Edema bilateral",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Observación según protocolo antropométrico.",
+          "rule": "No convertir no evaluado en NO.",
+          "options": [
+            "YES",
+            "NO",
+            "NOT_ASSESSED"
+          ]
+        },
+        {
+          "name": "measurement_quality_status",
+          "label": "Calidad del evento",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Resultado de controles de calidad de los datos crudos.",
+          "rule": "VALID no acredita disponibilidad de todos los indicadores.",
+          "options": [
+            "VALID",
+            "REVIEW",
+            "REJECTED",
+            "NOT_MEASURED"
+          ]
+        },
+        {
+          "name": "anthro_protocol_id",
+          "label": "Protocolo antropométrico",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Técnica y reglas de medición.",
+          "rule": "Conservar versión; código por acordar con equipo.",
+          "options": []
+        },
+        {
+          "name": "age_days",
+          "label": "Edad al medir",
+          "type": "integer",
+          "unit": "días",
+          "required": "Derivado",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Diferencia entre fechas exactas.",
+          "rule": "Sólo con nacimiento y fecha de evaluación exactos; nunca edad al día de hoy ni fecha imputada para históricos parciales.",
+          "options": []
+        },
+        {
+          "name": "bmi_kg_m2",
+          "label": "IMC aritmético",
+          "type": "decimal",
+          "unit": "kg/m²",
+          "required": "Derivado",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Peso / (talla en metros)^2.",
+          "rule": "No interpreta estado nutricional por sí solo; técnica/edema condicionan interpretación.",
+          "options": []
+        },
+        {
+          "name": "growth_reference_id",
+          "label": "Referencia de crecimiento",
+          "type": "text",
+          "unit": "",
+          "required": "Derivado",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Referencia y tramo etario aplicados.",
+          "rule": "WHO2006/WHO2007 son propuestas; confirmar protocolo; no usar umbrales adultos.",
+          "options": []
+        },
+        {
+          "name": "growth_algorithm_version",
+          "label": "Versión del algoritmo",
+          "type": "text",
+          "unit": "",
+          "required": "Derivado",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Implementación reproducible del cálculo.",
+          "rule": "Se deja pendiente en esta etapa.",
+          "options": []
+        },
+        {
+          "name": "z_bmi_age",
+          "label": "Z de IMC para edad",
+          "type": "decimal",
+          "unit": "DE",
+          "required": "Derivado",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Indicador estandarizado según edad y referencia.",
+          "rule": "Vacío hasta cálculo validado y aplicable; conservar flags.",
+          "options": []
+        },
+        {
+          "name": "bmi_age_class",
+          "label": "Clasificación IMC/edad",
+          "type": "category",
+          "unit": "",
+          "required": "Derivado",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Clasificación específica del indicador.",
+          "rule": "Catálogo depende de edad y referencia; no calcular aún.",
+          "options": []
+        },
+        {
+          "name": "z_height_age",
+          "label": "Z de talla para edad",
+          "type": "decimal",
+          "unit": "DE",
+          "required": "Derivado",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Indicador de crecimiento lineal.",
+          "rule": "Puede coexistir baja talla con exceso de peso.",
+          "options": []
+        },
+        {
+          "name": "height_age_class",
+          "label": "Clasificación talla/edad",
+          "type": "category",
+          "unit": "",
+          "required": "Derivado",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Clasificación específica del crecimiento lineal.",
+          "rule": "No reemplazar por diagnóstico único excluyente.",
+          "options": []
+        },
+        {
+          "name": "z_weight_length_height",
+          "label": "Z de peso para longitud/talla",
+          "type": "decimal",
+          "unit": "DE",
+          "required": "Derivado",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Indicador opcional aplicable según edad/protocolo.",
+          "rule": "No calcular para todos los niños por defecto.",
+          "options": []
+        },
+        {
+          "name": "bmi_age_status",
+          "label": "Disponibilidad de IMC/edad",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Estado propio del indicador.",
+          "rule": "Denominador incluye sólo VALID.",
+          "options": [
+            "VALID",
+            "MISSING_INPUT",
+            "NOT_APPLICABLE",
+            "QUALITY_EXCLUDED",
+            "NOT_CALCULATED"
+          ]
+        },
+        {
+          "name": "height_age_status",
+          "label": "Disponibilidad de talla/edad",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Estado propio del indicador.",
+          "rule": "No inferir normalidad por ausencia de cálculo.",
+          "options": [
+            "VALID",
+            "MISSING_INPUT",
+            "NOT_APPLICABLE",
+            "QUALITY_EXCLUDED",
+            "NOT_CALCULATED"
+          ]
+        },
+        {
+          "name": "weight_length_height_status",
+          "label": "Disponibilidad peso/longitud-talla",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "derivado",
+          "level": "Niño-fecha",
+          "description": "Estado propio del indicador opcional.",
+          "rule": "Distinguir fuera de aplicación de faltante.",
+          "options": [
+            "VALID",
+            "MISSING_INPUT",
+            "NOT_APPLICABLE",
+            "QUALITY_EXCLUDED",
+            "NOT_CALCULATED"
+          ]
+        },
+        {
+          "name": "recorded_at",
+          "label": "Fecha de carga",
+          "type": "datetime",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Marca de carga/importación.",
+          "rule": "Separada de assessment_date.",
+          "options": []
+        },
+        {
+          "name": "source_record_id",
+          "label": "Referencia de origen",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Fila/ID y archivo o sistema de procedencia.",
+          "rule": "No usar el número de fila como clave permanente.",
+          "options": []
+        },
+        {
+          "name": "assessment_event_id",
+          "label": "ID estable del evento",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Agrupa las revisiones de una misma observación.",
+          "rule": "Una nueva medición/encuesta recibe otro ID de evento. Una corrección conserva este ID.",
+          "options": []
+        },
+        {
+          "name": "assessment_date_precision",
+          "label": "Precisión de fecha de observación",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Precisión documentada en el original.",
+          "rule": "Sólo EXACT habilita cálculos por día. No inventar el primer día del mes.",
+          "options": [
+            "EXACT",
+            "MONTH",
+            "YEAR",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "assessment_date_raw",
+          "label": "Fecha original como fue recibida",
+          "type": "text",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Texto original sin normalizar.",
+          "rule": "Conservar 2024 o 2024-07 si eso es lo único conocido.",
+          "options": []
+        },
+        {
+          "name": "assessment_date_lower",
+          "label": "Límite inferior posible de la fecha",
+          "type": "date",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Inicio del intervalo de incertidumbre; no es una fecha observada.",
+          "rule": "En fecha EXACT coincide con fecha de observación.",
+          "options": []
+        },
+        {
+          "name": "assessment_date_upper",
+          "label": "Límite superior posible de la fecha",
+          "type": "date",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Fin incluido del intervalo de incertidumbre.",
+          "rule": "Si el intervalo cruza la fecha de corte o una asignación, marcar UNCERTAIN; no forzar vínculo.",
+          "options": []
+        },
+        {
+          "name": "supersedes_assessment_id",
+          "label": "Revisión anterior que reemplaza",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "ID de la versión anterior del mismo evento.",
+          "rule": "Nueva fila conserva original; nunca usar para una nueva observación.",
+          "options": []
+        },
+        {
+          "name": "revision_status",
+          "label": "Estado de esta revisión",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Estado administrativo, distinto de calidad de medición.",
+          "rule": "Un evento tiene a lo sumo una revisión CURRENT; SUPERSEDED se excluye del corte actual.",
+          "options": [
+            "CURRENT",
+            "SUPERSEDED",
+            "VOID"
+          ]
+        },
+        {
+          "name": "superseded_at",
+          "label": "Fin de vigencia de esta revisión en el sistema",
+          "type": "datetime",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Momento de reemplazo o anulación.",
+          "rule": "Para reconstruir lo conocido entonces: recorded_at <= knowledge_cutoff < superseded_at; fin vacío indica abierto.",
+          "options": []
+        },
+        {
+          "name": "collection_mode",
+          "label": "Modo de incorporación",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Relevamiento nuevo o incorporación de antecedentes.",
+          "rule": "Una importación histórica conserva su fecha de observación original.",
+          "options": [
+            "PROSPECTIVE",
+            "HISTORICAL_IMPORT"
+          ]
+        },
+        {
+          "name": "source_dataset",
+          "label": "Fuente o archivo original",
+          "type": "text",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Sistema, archivo o formulario de procedencia.",
+          "rule": "Conservar copia original; IDs se resuelven sin crear niños duplicados.",
+          "options": []
+        },
+        {
+          "name": "source_locator",
+          "label": "Hoja/fila o clave en el original",
+          "type": "text",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Localización exacta del registro fuente.",
+          "rule": "Trazabilidad; no es identificador estable del niño.",
+          "options": []
+        },
+        {
+          "name": "import_batch_id",
+          "label": "Lote de incorporación",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Niño-fecha",
+          "description": "Identificador de la carga.",
+          "rule": "Detectar duplicados del mismo origen y registrar reglas de equivalencia.",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "household_surveys",
+      "sheet": "Hogares_encuestas",
+      "grain": "Una revisión registrada de una encuesta de un hogar",
+      "primary_key": "household_survey_id",
+      "fields": [
+        {
+          "name": "household_survey_id",
+          "label": "ID de encuesta de hogar",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "ID único de esta revisión de encuesta.",
+          "rule": "survey_event_id permanece estable entre correcciones; hermanos comparten esta revisión.",
+          "options": []
+        },
+        {
+          "name": "household_id",
+          "label": "ID del hogar",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Identificador seudonimizado del hogar.",
+          "rule": "No construirlo por apellido/teléfono.",
+          "options": []
+        },
+        {
+          "name": "survey_date",
+          "label": "Fecha de encuesta",
+          "type": "date",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Fecha de condiciones relevadas.",
+          "rule": "Fecha observada sólo si precisión EXACT; con MONTH/YEAR conservar texto y límites. No usar fecha de carga como observación.",
+          "options": []
+        },
+        {
+          "name": "survey_instrument_version",
+          "label": "Versión de cuestionario",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Versión de preguntas y opciones.",
+          "rule": "Selección reducida propia; no se presenta como EPH completa.",
+          "options": []
+        },
+        {
+          "name": "household_size",
+          "label": "Integrantes del hogar",
+          "type": "integer",
+          "unit": "personas",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Residentes habituales según definición acordada.",
+          "rule": "Entero >=1.",
+          "options": []
+        },
+        {
+          "name": "household_minors_count",
+          "label": "Menores de 18 años",
+          "type": "integer",
+          "unit": "personas",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Menores residentes.",
+          "rule": "Entre 0 y household_size.",
+          "options": []
+        },
+        {
+          "name": "sleeping_rooms_count",
+          "label": "Habitaciones para dormir",
+          "type": "integer",
+          "unit": "habitaciones",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Ambientes usados habitualmente para dormir.",
+          "rule": ">=0; cero no permite dividir y requiere aclaración.",
+          "options": []
+        },
+        {
+          "name": "water_source",
+          "label": "Fuente principal de agua",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Fuente del hogar.",
+          "rule": "No equivale a potabilidad medida.",
+          "options": [
+            "NETWORK",
+            "WELL",
+            "TANKER",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "sanitation_type",
+          "label": "Saneamiento del hogar",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Destino del desagüe/solución sanitaria.",
+          "rule": "Catálogo preliminar para validar en instrumento.",
+          "options": [
+            "SEWER",
+            "SEPTIC",
+            "PIT",
+            "NONE",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "housing_tenure",
+          "label": "Tenencia de vivienda",
+          "type": "category",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Condición de ocupación.",
+          "rule": "Definiciones preliminares.",
+          "options": [
+            "OWNER",
+            "RENT",
+            "BORROWED",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "caregiver_role",
+          "label": "Rol del adulto referente",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Adulto al que refieren educación y empleo.",
+          "rule": "Mismo respondente definido para ambos campos.",
+          "options": [
+            "MOTHER",
+            "FATHER",
+            "OTHER_CAREGIVER",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "caregiver_education_level",
+          "label": "Educación del cuidador",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Máximo nivel completado del adulto definido.",
+          "rule": "Catálogo preliminar; no es escolaridad del niño.",
+          "options": [
+            "NONE",
+            "PRIMARY_INCOMPLETE",
+            "PRIMARY_COMPLETE",
+            "SECONDARY_INCOMPLETE",
+            "SECONDARY_COMPLETE",
+            "HIGHER",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "caregiver_employment_status",
+          "label": "Situación laboral del cuidador",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Situación del adulto en período de encuesta.",
+          "rule": "No representa situación laboral de todos los miembros.",
+          "options": [
+            "EMPLOYED",
+            "UNEMPLOYED",
+            "INACTIVE",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "household_income_amount",
+          "label": "Ingreso total del hogar",
+          "type": "decimal",
+          "unit": "moneda declarada/mes",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Monto mensual autoinformado de todos los miembros/fuentes incluidas.",
+          "rule": ">=0; no sumar entre filas de hermanos.",
+          "options": []
+        },
+        {
+          "name": "income_currency",
+          "label": "Moneda de ingreso",
+          "type": "text",
+          "unit": "código ISO",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Moneda del monto.",
+          "rule": "ARS si pesos argentinos; no mezclar monedas sin conversión fechada.",
+          "options": []
+        },
+        {
+          "name": "income_reference_month",
+          "label": "Mes de referencia del ingreso",
+          "type": "date",
+          "unit": "primer día del mes",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Período al que refiere el monto.",
+          "rule": "No comparar nominalmente meses distintos como equivalentes.",
+          "options": []
+        },
+        {
+          "name": "income_response_status",
+          "label": "Estado de respuesta ingreso",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Calidad/completitud de la respuesta monetaria.",
+          "rule": "Cero válido sólo REPORTED; faltante no se imputa a cero.",
+          "options": [
+            "REPORTED",
+            "PARTIAL",
+            "DONT_KNOW",
+            "REFUSED",
+            "NOT_COLLECTED"
+          ]
+        },
+        {
+          "name": "food_security_instrument",
+          "label": "Instrumento SAN del hogar",
+          "type": "text",
+          "unit": "",
+          "required": "Futuro",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Nombre y versión del instrumento a seleccionar.",
+          "rule": "ELCSA es una opción, no una decisión. Reservar respuestas por ítem en módulo futuro.",
+          "options": []
+        },
+        {
+          "name": "food_security_reference_period",
+          "label": "Período recordatorio SAN",
+          "type": "text",
+          "unit": "",
+          "required": "Futuro",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Período de referencia del instrumento.",
+          "rule": "No clasificar ni puntuar sin respuestas y reglas completas.",
+          "options": []
+        },
+        {
+          "name": "source_record_id",
+          "label": "Referencia de origen",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Formulario/registro de origen.",
+          "rule": "Preservar trazabilidad.",
+          "options": []
+        },
+        {
+          "name": "survey_event_id",
+          "label": "ID estable del evento",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Agrupa las revisiones de una misma observación.",
+          "rule": "Una nueva medición/encuesta recibe otro ID de evento. Una corrección conserva este ID.",
+          "options": []
+        },
+        {
+          "name": "survey_date_precision",
+          "label": "Precisión de fecha de observación",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Precisión documentada en el original.",
+          "rule": "Sólo EXACT habilita cálculos por día. No inventar el primer día del mes.",
+          "options": [
+            "EXACT",
+            "MONTH",
+            "YEAR",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "survey_date_raw",
+          "label": "Fecha original como fue recibida",
+          "type": "text",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Texto original sin normalizar.",
+          "rule": "Conservar 2024 o 2024-07 si eso es lo único conocido.",
+          "options": []
+        },
+        {
+          "name": "survey_date_lower",
+          "label": "Límite inferior posible de la fecha",
+          "type": "date",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Inicio del intervalo de incertidumbre; no es una fecha observada.",
+          "rule": "En fecha EXACT coincide con fecha de observación.",
+          "options": []
+        },
+        {
+          "name": "survey_date_upper",
+          "label": "Límite superior posible de la fecha",
+          "type": "date",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Fin incluido del intervalo de incertidumbre.",
+          "rule": "Si el intervalo cruza la fecha de corte o una asignación, marcar UNCERTAIN; no forzar vínculo.",
+          "options": []
+        },
+        {
+          "name": "supersedes_household_survey_id",
+          "label": "Revisión anterior que reemplaza",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "ID de la versión anterior del mismo evento.",
+          "rule": "Nueva fila conserva original; nunca usar para una nueva observación.",
+          "options": []
+        },
+        {
+          "name": "revision_status",
+          "label": "Estado de esta revisión",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Estado administrativo, distinto de calidad de medición.",
+          "rule": "Un evento tiene a lo sumo una revisión CURRENT; SUPERSEDED se excluye del corte actual.",
+          "options": [
+            "CURRENT",
+            "SUPERSEDED",
+            "VOID"
+          ]
+        },
+        {
+          "name": "superseded_at",
+          "label": "Fin de vigencia de esta revisión en el sistema",
+          "type": "datetime",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Momento de reemplazo o anulación.",
+          "rule": "Para reconstruir lo conocido entonces: recorded_at <= knowledge_cutoff < superseded_at; fin vacío indica abierto.",
+          "options": []
+        },
+        {
+          "name": "collection_mode",
+          "label": "Modo de incorporación",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Relevamiento nuevo o incorporación de antecedentes.",
+          "rule": "Una importación histórica conserva su fecha de observación original.",
+          "options": [
+            "PROSPECTIVE",
+            "HISTORICAL_IMPORT"
+          ]
+        },
+        {
+          "name": "source_dataset",
+          "label": "Fuente o archivo original",
+          "type": "text",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Sistema, archivo o formulario de procedencia.",
+          "rule": "Conservar copia original; IDs se resuelven sin crear niños duplicados.",
+          "options": []
+        },
+        {
+          "name": "source_locator",
+          "label": "Hoja/fila o clave en el original",
+          "type": "text",
+          "unit": "",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Localización exacta del registro fuente.",
+          "rule": "Trazabilidad; no es identificador estable del niño.",
+          "options": []
+        },
+        {
+          "name": "import_batch_id",
+          "label": "Lote de incorporación",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Identificador de la carga.",
+          "rule": "Detectar duplicados del mismo origen y registrar reglas de equivalencia.",
+          "options": []
+        },
+        {
+          "name": "recorded_at",
+          "label": "Fecha de incorporación al sistema",
+          "type": "datetime",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Momento de carga/importación de esta revisión.",
+          "rule": "Diferente de fecha de encuesta y del período de ingresos.",
+          "options": []
+        },
+        {
+          "name": "survey_quality_status",
+          "label": "Calidad de la encuesta",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Calidad general del evento socioeconómico.",
+          "rule": "Completitud de ingresos se expresa por income_response_status; no rechazar todo por falta de un monto.",
+          "options": [
+            "VALID",
+            "REVIEW",
+            "REJECTED"
+          ]
+        },
+        {
+          "name": "caregiver_id",
+          "label": "ID del adulto referente",
+          "type": "text",
+          "unit": "",
+          "required": "Opcional",
+          "kind": "capturado",
+          "level": "Hogar-fecha",
+          "description": "Seudónimo estable para distinguir cambio de cuidador de cambio en la misma persona.",
+          "rule": "No es nombre ni DNI; sin este dato no atribuir cambio educativo/laboral a la misma persona.",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "site_environment",
+      "sheet": "Ambiente_comedor",
+      "grain": "Un indicador ambiental por comedor, soporte espacial y ventana temporal",
+      "primary_key": "environment_record_id",
+      "fields": [
+        {
+          "name": "environment_record_id",
+          "label": "ID del dato ambiental",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Clave de la observación contextual.",
+          "rule": "No es ID de exposición individual.",
+          "options": []
+        },
+        {
+          "name": "dining_site_id",
+          "label": "ID del comedor",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Sede cuyo entorno se caracteriza.",
+          "rule": "Debe existir en dining_sites.",
+          "options": []
+        },
+        {
+          "name": "indicator_code",
+          "label": "Indicador ambiental",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Variable de contexto.",
+          "rule": "Catálogo inicial ampliable.",
+          "options": [
+            "NDVI_MEAN",
+            "LST_MEAN_C",
+            "RAINFALL_SUM_MM",
+            "IMPERVIOUS_PCT"
+          ]
+        },
+        {
+          "name": "value",
+          "label": "Valor ambiental",
+          "type": "decimal",
+          "unit": "según indicator_code",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Valor observado/modelado del entorno.",
+          "rule": "Vacío si no disponible; no imputar cero.",
+          "options": []
+        },
+        {
+          "name": "unit",
+          "label": "Unidad ambiental",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Unidad explícita del indicador.",
+          "rule": "NDVI adimensional; LST °C; lluvia mm; impermeabilización %.",
+          "options": []
+        },
+        {
+          "name": "period_start",
+          "label": "Inicio ventana ambiental",
+          "type": "date",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Inicio del período resumido.",
+          "rule": "Debe ser <= period_end.",
+          "options": []
+        },
+        {
+          "name": "period_end",
+          "label": "Fin ventana ambiental",
+          "type": "date",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Fin del período resumido.",
+          "rule": "No posterior a fecha ancla para asociaciones retrospectivas sin declarar uso futuro.",
+          "options": []
+        },
+        {
+          "name": "spatial_support_type",
+          "label": "Soporte espacial",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Geometría de la caracterización.",
+          "rule": "Radio se completa sólo cuando corresponde.",
+          "options": [
+            "BUFFER",
+            "POINT_PIXEL",
+            "ADMIN_AREA"
+          ]
+        },
+        {
+          "name": "buffer_radius_m",
+          "label": "Radio del entorno",
+          "type": "decimal",
+          "unit": "m",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Radio cuando el soporte es BUFFER.",
+          "rule": "Parámetro de análisis a justificar; no fija distancia de residencia.",
+          "options": []
+        },
+        {
+          "name": "spatial_support_id",
+          "label": "ID/version de geometría",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Identifica geometría, centro y versión usada.",
+          "rule": "Permite reproducir el resumen espacial.",
+          "options": []
+        },
+        {
+          "name": "source_dataset",
+          "label": "Fuente ambiental",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Sensor/producto/capa utilizada.",
+          "rule": "No usar LST como temperatura del aire.",
+          "options": []
+        },
+        {
+          "name": "source_version",
+          "label": "Versión fuente",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Versión/colección y fecha de producto.",
+          "rule": "Preservar reprocesamientos.",
+          "options": []
+        },
+        {
+          "name": "native_resolution_m",
+          "label": "Resolución nominal",
+          "type": "decimal",
+          "unit": "m",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Resolución de origen cuando es raster.",
+          "rule": "No equivale a precisión geográfica.",
+          "options": []
+        },
+        {
+          "name": "aggregation_method",
+          "label": "Método espacial/temporal",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Media/suma, máscara de calidad, cobertura válida.",
+          "rule": "Comparar sólo métodos compatibles.",
+          "options": []
+        },
+        {
+          "name": "valid_coverage_pct",
+          "label": "Cobertura válida",
+          "type": "decimal",
+          "unit": "%",
+          "required": "Condicional",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Proporción válida del soporte/período.",
+          "rule": "0-100; umbral mínimo se define por indicador.",
+          "options": []
+        },
+        {
+          "name": "analysis_crs",
+          "label": "CRS de análisis",
+          "type": "text",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "CRS usado para buffers/áreas/distancias.",
+          "rule": "Elegir proyectado adecuado al territorio; no fijar EPSG por costumbre.",
+          "options": []
+        },
+        {
+          "name": "quality_status",
+          "label": "Calidad ambiental",
+          "type": "category",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Resultado QC del indicador.",
+          "rule": "Una ventana inválida no alimenta exposición contextual.",
+          "options": [
+            "VALID",
+            "REVIEW",
+            "MISSING"
+          ]
+        },
+        {
+          "name": "available_at",
+          "label": "Fecha de disponibilidad",
+          "type": "date",
+          "unit": "",
+          "required": "Sí",
+          "kind": "capturado",
+          "level": "Comedor-entorno-período",
+          "description": "Cuándo estuvo disponible el producto.",
+          "rule": "Para simular decisiones históricas, no usar productos disponibles después del corte.",
+          "options": []
+        }
+      ]
+    }
+  ],
+  "parameters": {
+    "snapshot_date": "2026-11-19",
+    "assessment_lookback_days": 90,
+    "household_max_age_days": 180,
+    "environment_profile_id": "DEMO_PROFILE_V1",
+    "note": "Parámetros ilustrativos, no acuerdos clínicos ni radios definitivos.",
+    "knowledge_cutoff": "2026-11-19T23:59:59-03:00",
+    "history_mode": "RECONSTRUCTED_WITH_CURRENT_INFORMATION",
+    "household_selection_rule": "LATEST_EXACT_PRIOR_TO_SNAPSHOT_V2",
+    "household_anchor": "snapshot_date",
+    "paired_analysis_implemented": false
+  }
+}

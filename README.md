@@ -11,6 +11,29 @@ No hay backend: el estado vive en el navegador (`localStorage`) y el botón «Re
 
 ## Desarrollo
 
+### Observatorio de Seguridad Alimentaria y Nutricional
+
+La rama `observatorio` incorpora una demo longitudinal local independiente de la plataforma de gestión descrita arriba. **Usar únicamente con datos ficticios.** El nombre OSAN es provisional.
+
+Con Node.js 24, ejecutar `npm ci`, `npm run build` y `node scripts/open-observatory.mjs`. En Windows, con la aplicación compilada, también se puede usar `Abrir Observatorio.cmd`. La dirección es `http://127.0.0.1:3107/observatorio`. El servidor escucha solo en la interfaz local. Para detenerlo, presionar Ctrl+C en la ventana donde se inició.
+
+| Componente | Alcance de esta versión |
+|---|---|
+| Datos | SQLite local. El esquema inicial se crea al abrir la base y se carga la muestra sintética v2 del 19/11/2026. Los cambios persisten en `.osan-data/demo.sqlite`, fuera de Git. |
+| Historia | Siete tablas de dominio, hogar y sede por vigencia, revisiones de mediciones y encuestas, auditoría e historia reconstruida. Las altas manuales requieren fechas exactas. |
+| Análisis | Base individual por fecha, fichas, coberturas, series y pares con dos eventos distintos. El CSV del corte reúne variables individuales y de contexto. El mapa usa posiciones ilustrativas independientes de los registros. |
+| Carga | Medición, encuesta abreviada, cambio de hogar o sede, alta de niño y dato ambiental. Las correcciones de mediciones y encuestas conservan el evento y la revisión anterior. |
+| Acceso | Sesión automática común de operador de demostración. La API requiere `OSAN_LOCAL_DEMO=1` y peticiones locales del mismo origen. La sesión no identifica personas. |
+| Pendiente | Permisos institucionales, importación de archivos, coordenadas verificadas, procesamiento satelital, CRM, referencia de crecimiento validada y escala de inseguridad alimentaria. |
+
+La muestra contiene 6 niños, 3 sedes y 6 hogares históricos. Al corte inicial hay 5 hogares vinculados. Las ventanas de 90 y 180 días y el radio de 1 km son supuestos ilustrativos. La vista histórica incorpora revisiones actuales. No reconstruye lo que el equipo sabía en el pasado.
+
+Para volver a la muestra original sin perder las cargas, detener el servidor y mover la carpeta `.osan-data` completa a un respaldo privado fuera del repositorio. El siguiente inicio crea otra base. El botón «Restaurar demo» de la plataforma de gestión no afecta al Observatorio.
+
+La variable `OSAN_DEMO_TEST=1` selecciona una base independiente al iniciar Next directamente. Los tests de Vitest usan almacenamiento temporal.
+
+### Plataforma de gestión
+
 ```bash
 npm install
 npm run dev        # http://localhost:3000

@@ -42,3 +42,6 @@ next-env.d.ts
 
 # vitest
 .vitest/
+
+# Local OSAN demo, including SQLite sidecars
+/.osan-data/
