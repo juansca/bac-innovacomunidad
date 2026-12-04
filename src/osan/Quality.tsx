@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import model from "./dictionary.json";
+import { browserMode } from "./mode";
 import { ASSESSMENT_WINDOW, SURVEY_WINDOW, type Row, type Tables } from "./model";
 import styles from "./quality.module.css";
 
 type Entry = { at: string; action: string; entity: string; reason: string; actor?: string; origin?: string };
-type QualityProps = { tables: Tables; rows: Row[]; date: string; audit: Entry[] };
-const sections = ["Cobertura y método", "Diccionario", "Auditoría"];
+type QualityProps = { tables: Tables; rows: Row[]; date: string; audit: Entry[]; publicOnly?: boolean };
+const sections = ["Cobertura y método", "Diccionario", browserMode ? "Registro de cambios" : "Auditoría"];
 const tableLabels: Record<string, string> = {
   children: "Niños",
   dining_sites: "Comedores",
@@ -23,8 +24,15 @@ const stamp = new Intl.DateTimeFormat("es-AR", {
   timeStyle: "short",
 });
 
-export function Quality({ tables, rows, date, audit }: QualityProps) {
+export function Quality({ tables, rows, date, audit, publicOnly }: QualityProps) {
   const [section, setSection] = useState(0);
+  if (publicOnly) {
+    return (
+      <div className={styles.wrapper}>
+        <Method rows={rows} date={date} publicOnly />
+      </div>
+    );
+  }
   return (
     <div className={styles.wrapper}>
       <div className={styles.switcher} role="group" aria-label="Secciones de metodología y calidad">
@@ -41,7 +49,7 @@ export function Quality({ tables, rows, date, audit }: QualityProps) {
   );
 }
 
-function Method({ rows, date }: Pick<QualityProps, "rows" | "date">) {
+function Method({ rows, date, publicOnly }: Pick<QualityProps, "rows" | "date" | "publicOnly">) {
   const households = [...new Map(rows.filter((r) => r.householdId).map((row) => [row.householdId, row])).values()];
   const assessments = rows.map((r) => r.assessmentStatus);
   const surveys = households.map((r) => r.surveyStatus);
@@ -119,7 +127,7 @@ function Method({ rows, date }: Pick<QualityProps, "rows" | "date">) {
         </section>
       </div>
       <section className={`panel ${styles.box}`}>
-        <h2>Cómo interpretar las trayectorias</h2>
+        <h2>{publicOnly ? "Cómo interpretar los resultados" : "Cómo interpretar las trayectorias"}</h2>
         <p>
           El niño es la unidad individual. El hogar y la sede del comedor aportan contextos compartidos. Al agrupar por
           sede, los resultados describen al conjunto y no permiten inferir la situación de cada persona.
@@ -167,9 +175,23 @@ function Method({ rows, date }: Pick<QualityProps, "rows" | "date">) {
           <summary>Alcance de la demostración</summary>
           <p>
             Todos los registros son ficticios. La muestra permite probar relaciones y faltantes. No representa a la
-            población del Banco. Las variables propuestas requieren contrastarse con las bases autorizadas. El CRM está
-            sin conectar y el procesamiento satelital automático queda pendiente.
+            población del Banco. Las variables propuestas requieren contrastarse con las bases autorizadas. El
+            procesamiento satelital automático queda pendiente.
           </p>
+          {publicOnly ? (
+            <p>
+              Esta vista muestra resultados agregados y cortes sucesivos. Los grupos pequeños se muestran porque todos
+              los datos son simulados. Para publicar estadísticas reales se necesitan reglas de confidencialidad.
+            </p>
+          ) : (
+            <p>
+              {browserMode
+                ? "Los formularios y el registro de cambios funcionan en la sesión de esta pestaña. Los datos ingresados no se transmiten al servidor ni se comparten con otros usuarios."
+                : "Los formularios actualizan la base de demostración en esta computadora. Las sesiones locales usan el mismo perfil de prueba."}{" "}
+              El CRM está sin conectar. Esta versión no verifica identidades ni implementa permisos institucionales. Usá
+              solo datos ficticios.
+            </p>
+          )}
         </details>
       </section>
     </>
@@ -212,6 +234,7 @@ function Dictionary() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Nombre, descripción o unidad"
             type="search"
+            autoComplete="off"
           />
         </label>
         <label>
@@ -276,7 +299,7 @@ function Audit({ tables, audit }: Pick<QualityProps, "tables" | "audit">) {
   ];
   return (
     <section className={`panel ${styles.box}`}>
-      <h2>Historial de toda la base</h2>
+      <h2>{browserMode ? "Historial de la simulación" : "Historial de toda la base"}</h2>
       <p>Abarca todas las fechas y sedes de la demostración. Los filtros del corte no se aplican aquí.</p>
       <dl className={styles.totals}>
         {totals.map(([label, value]) => (
@@ -286,8 +309,14 @@ function Audit({ tables, audit }: Pick<QualityProps, "tables" | "audit">) {
           </div>
         ))}
       </dl>
-      <h3>Cambios guardados en esta computadora</h3>
-      <p>Fechas y horas de carga en Córdoba. La muestra original se incorporó en una sola operación.</p>
+      <h3>{browserMode ? "Cambios de esta pestaña" : "Cambios guardados en esta computadora"}</h3>
+      <p>
+        {browserMode
+          ? "El registro se conserva durante la sesión de esta pestaña."
+          : "La muestra inicial se incorporó en una sola operación."}{" "}
+        Las fechas y horas de carga se muestran en el horario de Córdoba. El perfil de prueba no identifica a una
+        persona.
+      </p>
       {!audit.length && <p>Todavía no hay movimientos registrados.</p>}
       <ol className={styles.entries}>
         {audit.map((entry, i) => (

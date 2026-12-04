@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { snapshot, type Row, type Tables } from "./model";
 import { Matrix } from "./Matrix";
@@ -9,6 +9,9 @@ import { Quality } from "./Quality";
 import { Metrics, Ring, SiteDetail, SiteList, Trends } from "./Panels";
 import { SiteMap } from "./SiteMap";
 import { blank, filterRows, labels, statuses, startDate, exportRows, when, type Filters } from "./analysis";
+import { browserMode } from "./mode";
+import { readDemo, resetBrowser } from "./browser";
+import seed from "./seed.json";
 
 const nav = {
   overview: ["Resumen", "Panorama de la red"],
@@ -37,7 +40,32 @@ function Brand() {
     </span>
   );
 }
+const publicTabs: Tab[] = ["overview", "map", "trends", "sites", "quality"];
+function subscribeView(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
+
 export default function Observatory() {
+  const bank = useSyncExternalStore(
+    subscribeView,
+    () => location.hash === "#banco-demo",
+    () => false,
+  );
+  const publicOnly = browserMode && !bank;
+  // Reset transient UI state between audiences. This switch is not authentication.
+  return <Workspace key={String(publicOnly)} publicOnly={publicOnly} />;
+}
+
+async function load(date: string, publicOnly: boolean): Promise<Payload> {
+  if (publicOnly) return { tables: seed.tables, rows: snapshot(seed.tables, date), audit: [] };
+  if (browserMode) return readDemo(date);
+  const res = await fetch("/api/osan?date=" + date, { cache: "no-store" });
+  if (!res.ok) throw new Error("No se pudo abrir la base local.");
+  return res.json();
+}
+
+function Workspace({ publicOnly }: { publicOnly: boolean }) {
   const [tab, setTab] = useState<Tab>("overview");
   const [selected, select] = useState("");
   const [date, setDate] = useState(startDate);
@@ -47,26 +75,27 @@ export default function Observatory() {
   const [expanded, show] = useState(false);
   const [drawer, menu] = useState(false);
   const [notice, setNotice] = useState("");
+  const [confirmReset, setConfirmReset] = useState(false);
   const key = date + "-" + tick;
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/osan?date=" + date, { cache: "no-store" })
-      .then(async (res) => {
-        if (!res.ok) throw new Error("Verificá que la demo local esté iniciada en 127.0.0.1.");
-        const payload: Payload = await res.json();
+    load(date, publicOnly)
+      .then((payload) => {
         if (!cancelled) setResult({ key, payload });
       })
       .catch(() => {
         if (!cancelled)
           setResult({
             key,
-            error: "No se pudo consultar la base. Verificá que la demo esté iniciada en esta computadora.",
+            error: browserMode
+              ? "No se pudo abrir la muestra. Recargá la página."
+              : "No se pudo consultar la base. Verificá que la demo esté iniciada en esta computadora.",
           });
       });
     return () => {
       cancelled = true;
     };
-  }, [key, date]);
+  }, [key, date, publicOnly]);
   // Keep map layer and comparison settings while a different cut is loading.
   const data =
     result?.key === key
@@ -79,6 +108,8 @@ export default function Observatory() {
   const current = tab === "sites" ? sites.find((s) => s.dining_site_id === selected) : undefined;
   const visibleRows = current ? rows.filter((r) => r.site.dining_site_id === current.dining_site_id) : rows;
   function go(next: Tab, id = "") {
+    if (publicOnly && !publicTabs.includes(next)) return;
+    setConfirmReset(false);
     setTab(next);
     select(id);
     menu(false);
@@ -96,10 +127,30 @@ export default function Observatory() {
     show(false);
     refresh((n) => n + 1);
     go(next, id);
-    setNotice("Registro simulado guardado en esta computadora. Corte del " + when(cut) + ".");
+    setNotice(
+      "Registro simulado guardado " +
+        (browserMode ? "solo en esta pestaña" : "en esta computadora") +
+        ". Corte del " +
+        when(cut) +
+        ".",
+    );
+  }
+  function restore() {
+    try {
+      resetBrowser();
+      setDate(startDate);
+      setFilters(blank);
+      show(false);
+      go("overview");
+      refresh((n) => n + 1);
+      setNotice("Se restauró la muestra original en esta pestaña.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "No se pudo restaurar la muestra.");
+      setConfirmReset(false);
+    }
   }
   function download() {
-    if (!data) return;
+    if (!data || publicOnly) return;
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
       new Blob([exportRows(data.tables, visibleRows, date)], { type: "text/csv;charset=utf-8" }),
@@ -130,10 +181,10 @@ export default function Observatory() {
           </p>
         </div>
         <nav aria-label="Observatorio">
-          {(Object.keys(nav) as Tab[]).map((k) => (
+          {(publicOnly ? publicTabs : (Object.keys(nav) as Tab[])).map((k) => (
             <div key={k}>
               {k === "overview" && <p>Análisis</p>}
-              {k === "sites" && <p>Registros</p>}
+              {k === "sites" && <p>{publicOnly ? "Red y método" : "Registros"}</p>}
               {k === "entry" && <p>Gestión de datos</p>}
               <button aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}>
                 <Icon name={k} />
@@ -145,9 +196,11 @@ export default function Observatory() {
         <div className="partner">
           <p>Banco de Alimentos Córdoba</p>
           <p>Fundación InnovaComunidad</p>
-          <Link href="/" prefetch={false}>
-            <Icon name="back" size={15} /> Plataforma de gestión
-          </Link>
+          {!browserMode && (
+            <Link href="/" prefetch={false}>
+              <Icon name="back" size={15} /> Plataforma de gestión
+            </Link>
+          )}
         </div>
       </aside>
       <div className="obsContent">
@@ -167,14 +220,31 @@ export default function Observatory() {
             <i />
             Datos simulados
           </span>
-          <span className="local">
-            <Icon name="database" size={16} /> Demo local
-          </span>
+          {!browserMode && (
+            <span className="local">
+              <Icon name="database" size={16} /> Demo local
+            </span>
+          )}
+          {browserMode && (
+            <a
+              className="viewLink"
+              href={publicOnly ? "#banco-demo" : "#publico"}
+              onClick={() => window.scrollTo(0, 0)}
+            >
+              {publicOnly ? "Probar vista Banco" : "Volver a vista pública"} <Icon name="arrow" size={16} />
+            </a>
+          )}
         </header>
         <main className="workspace" id="obs-main">
+          {browserMode && tab === "overview" && (
+            <div className="mobileTitle">
+              <strong>Observatorio de Seguridad Alimentaria y Nutricional</strong>
+              <span>Banco de Alimentos Córdoba · Fundación InnovaComunidad</span>
+            </div>
+          )}
           <div className="pageTitle">
             <h1>{nav[tab][1]}</h1>
-            {tab !== "entry" && (
+            {!publicOnly && tab !== "entry" && (
               <div className="cmds">
                 <button
                   className="btn"
@@ -192,6 +262,43 @@ export default function Observatory() {
               </div>
             )}
           </div>
+          {browserMode && (
+            <div className="audience">
+              <p>
+                {publicOnly ? (
+                  <>
+                    <strong>Vista pública</strong> · Explorá la cobertura de la red con datos ficticios. Esta vista
+                    muestra solo resultados agrupados.
+                  </>
+                ) : (
+                  <>
+                    <strong>Vista Banco · prueba abierta</strong> · Usá solo datos ficticios. Los cambios quedan en esta
+                    pestaña y no afectan la vista pública.
+                  </>
+                )}
+              </p>
+              {!publicOnly && (
+                <button
+                  className="textLink"
+                  onClick={() => setConfirmReset(!confirmReset)}
+                  aria-expanded={confirmReset}
+                >
+                  <Icon name="reset" size={15} /> Restaurar muestra
+                </button>
+              )}
+            </div>
+          )}
+          {confirmReset && (
+            <div className="panel resetCheck" role="group" aria-label="Confirmar restauración">
+              <p>¿Querés descartar los cambios de prueba de esta pestaña?</p>
+              <button className="btn" onClick={() => setConfirmReset(false)}>
+                Cancelar
+              </button>
+              <button className="btn primary" onClick={restore}>
+                Sí, restaurar
+              </button>
+            </div>
+          )}
           <div className="tools">
             <label className="dateCtrl">
               Corte{" "}
@@ -243,14 +350,16 @@ export default function Observatory() {
                 )}
               </>
             )}
-            <button
-              className="sync"
-              title="Volver a consultar la base local"
-              aria-label="Actualizar datos"
-              onClick={() => refresh((n) => n + 1)}
-            >
-              <Icon name="reset" size={17} />
-            </button>
+            {!browserMode && (
+              <button
+                className="sync"
+                title="Volver a consultar la base local"
+                aria-label="Actualizar datos"
+                onClick={() => refresh((n) => n + 1)}
+              >
+                <Icon name="reset" size={17} />
+              </button>
+            )}
           </div>
           {tab !== "entry" && expanded && (
             <div className="panel moreFilters">
@@ -286,8 +395,8 @@ export default function Observatory() {
                 </select>
               </label>
               <p>
-                Los filtros seleccionan niños y sus hogares. La edad corresponde a la última evaluación seleccionada. El
-                CSV incluye una fila por niño del corte.
+                Los filtros seleccionan niños y sus hogares. La edad corresponde a la última evaluación seleccionada.
+                {!publicOnly && " El CSV incluye una fila por niño del corte."}
               </p>
             </div>
           )}
@@ -302,7 +411,7 @@ export default function Observatory() {
           )}
           {!data ? (
             <div role="status" className="panel empty">
-              {result?.key === key ? result.error : "Consultando la base local…"}
+              {result?.key === key ? result.error : "Consultando la muestra…"}
             </div>
           ) : (
             <>
@@ -321,6 +430,7 @@ export default function Observatory() {
                     />
                     {tab === "overview" && (
                       <Ring
+                        publicOnly={publicOnly}
                         rows={rows}
                         open={(status) => {
                           field("status", status);
@@ -337,6 +447,7 @@ export default function Observatory() {
               )}
               {current && (
                 <SiteDetail
+                  publicOnly={publicOnly}
                   tables={data.tables}
                   site={current}
                   rows={rows}
@@ -345,7 +456,9 @@ export default function Observatory() {
                   child={(id) => go("children", id)}
                 />
               )}
-              {tab === "trends" && <Trends tables={data.tables} date={date} rows={rows} filters={filters} />}
+              {tab === "trends" && (
+                <Trends publicOnly={publicOnly} tables={data.tables} date={date} rows={rows} filters={filters} />
+              )}
               {tab === "matrix" && (
                 <Matrix tables={data.tables} date={date} rows={rows} open={(id) => go("children", id)} />
               )}
@@ -361,7 +474,9 @@ export default function Observatory() {
                   saved={save}
                 />
               )}
-              {tab === "quality" && <Quality tables={data.tables} rows={rows} date={date} audit={data.audit} />}
+              {tab === "quality" && (
+                <Quality publicOnly={publicOnly} tables={data.tables} rows={rows} date={date} audit={data.audit} />
+              )}
             </>
           )}
           <footer className="obsFoot">

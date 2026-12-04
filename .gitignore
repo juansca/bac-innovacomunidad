@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Local OSAN demo, including SQLite sidecars
 /.osan-data/
+
+# Isolated static Observatorio build
+/.osan-web/

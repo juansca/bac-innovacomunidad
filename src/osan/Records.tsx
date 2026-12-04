@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
+import { saveBrowser } from "./browser";
+import { browserMode } from "./mode";
 import {
   ASSESSMENT_WINDOW,
   SURVEY_WINDOW,
@@ -248,7 +250,7 @@ function Visit({ a, tables, open }: { a: Assessment; tables: Tables; open: OpenE
           ["IMC para la edad", label(a.bmi_age_status)],
           ["Protocolo", a.anthro_protocol_id],
           ["Registro", a.assessment_id],
-          ["Carga en Córdoba", stamp(a.recorded_at)],
+          ["Carga · hora de Córdoba", stamp(a.recorded_at)],
           ["Origen", a.import_batch_id ?? a.source_dataset],
         ]}
       />
@@ -477,7 +479,7 @@ function SurveyHistory({
           </summary>
           <SurveyFacts survey={h} />
           <p className={s.note}>
-            {h.household_survey_id} · {h.survey_instrument_version} · carga en Córdoba {stamp(h.recorded_at)}
+            {h.household_survey_id} · {h.survey_instrument_version} · carga {stamp(h.recorded_at)} (hora de Córdoba)
           </p>
           <p className={s.note}>
             {h.import_batch_id ?? h.source_dataset} · {label(h.survey_quality_status)}
@@ -634,6 +636,8 @@ function Directory(props: Props) {
           Buscar por código
           <input
             type="search"
+            autoComplete="off"
+            maxLength={24}
             value={query}
             placeholder={child ? "Ej. N005" : "Ej. H01"}
             onChange={(e) => search(e.target.value)}
@@ -746,36 +750,51 @@ function Form({ edit, tables, date, saved }: Pick<Props, "tables" | "date" | "sa
     setError("");
     setBusy(true);
     try {
-      const response = await fetch("/api/osan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        setError(result.error || "No se pudo guardar. Revisá los datos.");
-        return;
+      let result: { id: string };
+      if (browserMode) {
+        result = saveBrowser(data);
+      } else {
+        const response = await fetch("/api/osan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          setError(body.error || "No se pudo guardar. Revisá los datos.");
+          return;
+        }
+        result = body;
       }
       const next = when > date ? when : date;
       if (action === "survey") {
         saved(next, "households", String(data.householdId));
       } else if (action === "environment") saved(when, "entry", "");
       else saved(next, "children", action === "child" ? result.id : childId);
-    } catch {
-      setError("No se pudo confirmar el guardado. Revisá el historial antes de volver a intentar.");
+    } catch (cause) {
+      setError(
+        browserMode && cause instanceof Error
+          ? cause.message
+          : "No se pudo confirmar el guardado. Revisá el historial antes de volver a intentar.",
+      );
     } finally {
       setBusy(false);
     }
   }
   return (
-    <form className={s.form} onSubmit={submit}>
+    <form className={s.form} onSubmit={submit} autoComplete="off">
       <header>
         <h2>{supersedes ? `Corregir ${kinds[action].toLowerCase()}` : title}</h2>
         <p className={s.note}>
           {supersedes ? "La revisión conserva la fecha y la versión anterior del registro." : hint}
         </p>
       </header>
-      <div className={s.notice}>Ingresá solo datos ficticios. Se guardan en esta computadora.</div>
+      <div className={s.notice}>
+        Ingresá solo datos ficticios.{" "}
+        {browserMode
+          ? "Los cambios quedan en la sesión de esta pestaña. El formulario no envía datos al servidor."
+          : "Los cambios se guardan en la base local de esta computadora."}
+      </div>
       <fieldset disabled={busy} className={s.fields}>
         <Field text={time}>
           <input

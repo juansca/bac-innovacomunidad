@@ -11,7 +11,8 @@ function reply(data: object, status = 200) {
 // Local, synthetic preview only. Bind Next to 127.0.0.1 without a proxy.
 // Browser sessions are automatic; they provide no institutional identity.
 function allowed(req: NextRequest) {
-  if (process.env.OSAN_LOCAL_DEMO !== "1" || process.env.VERCEL) return false;
+  if (process.env.OSAN_LOCAL_DEMO !== "1" || process.env.VERCEL || process.env.NEXT_PUBLIC_OSAN_WEB === "1")
+    return false;
   const headers = req.headers;
   const host = headers.get("host") ?? "";
   if (!/^127\.0\.0\.1(?::\d+)?$/.test(host) || headers.get("sec-fetch-site") !== "same-origin") return false;
