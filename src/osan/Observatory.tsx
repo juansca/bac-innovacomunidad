@@ -12,6 +12,7 @@ import { blank, filterRows, labels, statuses, startDate, exportRows, when, type 
 import { browserMode } from "./mode";
 import { readDemo, resetBrowser } from "./browser";
 import seed from "./seed.json";
+import { Atlas } from "./Atlas";
 
 const nav = {
   overview: ["Resumen", "Panorama de la red"],
@@ -47,14 +48,15 @@ function subscribeView(notify: () => void) {
 }
 
 export default function Observatory() {
-  const bank = useSyncExternalStore(
+  const mode = useSyncExternalStore(
     subscribeView,
-    () => location.hash === "#banco-demo",
-    () => false,
+    () => location.hash,
+    () => "",
   );
-  const publicOnly = browserMode && !bank;
-  // Reset transient UI state between audiences. This switch is not authentication.
-  return <Workspace key={String(publicOnly)} publicOnly={publicOnly} />;
+  // Both experiences are demonstrations. Hash navigation is not authentication.
+  if (mode === "#carga") return <Workspace publicOnly={false} />;
+  if (mode === "#muestra") return <Workspace key="sample" publicOnly />;
+  return <Atlas bank={mode === "#banco-demo"} />;
 }
 
 async function load(date: string, publicOnly: boolean): Promise<Payload> {
@@ -225,17 +227,18 @@ function Workspace({ publicOnly }: { publicOnly: boolean }) {
               <Icon name="database" size={16} /> Demo local
             </span>
           )}
-          {browserMode && (
+          {(
             <a
               className="viewLink"
-              href={publicOnly ? "#banco-demo" : "#publico"}
+              href={publicOnly ? "#publico" : "#banco-demo"}
               onClick={() => window.scrollTo(0, 0)}
             >
-              {publicOnly ? "Probar vista Banco" : "Volver a vista pública"} <Icon name="arrow" size={16} />
+              Volver al atlas <Icon name="arrow" size={16} />
             </a>
           )}
         </header>
         <main className="workspace" id="obs-main">
+          <p className="labNote"><strong>Muestra de prueba independiente</strong> · Parte de 6 niños y 3 comedores. La carga en esta muestra no modifica el atlas de 480 comedores.</p>
           {browserMode && tab === "overview" && (
             <div className="mobileTitle">
               <strong>Observatorio de Seguridad Alimentaria y Nutricional</strong>

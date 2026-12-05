@@ -1,3 +1,18 @@
+.osan .labNote {
+  background:#f5fffbeb;
+  border:1px solid #a9dad2;
+  padding:9px 14px;
+  border-radius:12px;
+  margin-bottom:14px;
+  font-size:15px;
+}
+.osan .obsContent {
+  background:linear-gradient(#f5ffffd9,#e8f6f4ed),url('/sierras.webp') center/cover fixed;
+}
+.osan .workspace .panel {
+  background:#fffffff0;
+  border-color:#bedbd9;
+}
 .osan {
   --ink: #163b45;
   --muted: #526d76;

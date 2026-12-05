@@ -12,6 +12,9 @@ const root = realpathSync(fileURLToPath(new URL("../", import.meta.url)));
 const build = join(root, ".osan-web");
 const output = join(build, "out");
 const sources = [
+  "Atlas.tsx", "AtlasPanels.tsx", "AtlasDetails.tsx", "AtlasCross.tsx", "AtlasMap.tsx", "AtlasChildren.tsx",
+  "atlas.module.css", "atlasMap.module.css", "atlasChildren.module.css", "mapProviders.ts", "mapGroups.ts",
+  "atlasData.ts", "atlasSchema.ts", "atlasFixture.ts", "atlasView.ts",
   "analysis.ts", "browser.ts", "commands.ts", "dictionary.json", "Icon.tsx",
   "Matrix.tsx", "mode.ts", "model.ts", "Observatory.tsx", "Panels.tsx",
   "Quality.tsx", "quality.module.css", "Records.tsx", "records.module.css",
@@ -60,6 +63,8 @@ function prepare(project) {
   const osan = join(project, "src/osan");
   mkdirSync(app, {recursive: true});
   mkdirSync(osan, {recursive: true});
+  mkdirSync(join(project, "public"));
+  copyFileSync(join(root, "public/sierras.webp"), join(project, "public/sierras.webp"));
   copyFileSync(join(root, "tsconfig.json"), join(project, "tsconfig.json"));
   for (const name of sources) copyFileSync(join(root, "src/osan", name), join(osan, name));
   const seed = readFileSync(join(osan, "seed.json"), "utf8").replaceAll("\r\n", "\n");
@@ -90,6 +95,8 @@ function verify(directory) {
     const stat = lstatSync(file);
     const path = relative.replaceAll("\\", "/");
     if (stat.isDirectory()) continue;
+    if (path === "sierras.webp" && stat.isFile() &&
+        sha256(readFileSync(file)) === "1bbe0f172b0d61a0bdb084501af8f6b53b1089e7203812e07682834aff82ddd6") continue;
     if (!stat.isFile() || !/^(?:(?:index|404|_not-found)\.(?:html|txt)|(?:_not-found\/)?__next\.[\w.\-/]+\.txt|_next\/static\/[\w.\-/]+\.(?:js|css|woff2))$/.test(path)) {
       errors.push(`Unexpected file in static export: ${path}`);
       continue;

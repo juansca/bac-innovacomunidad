@@ -5,7 +5,7 @@ import "./observatory.css";
 export const metadata: Metadata = {
   title: { absolute: "OSAN · Observatorio de Seguridad Alimentaria y Nutricional" },
   description:
-    "Demo con datos ficticios del Banco de Alimentos Córdoba y Fundación InnovaComunidad. Seguimiento de niños, hogares y comedores.",
+    "Atlas de Córdoba con datos y ubicaciones simulados. Explorá nutrición infantil, hogares y entorno comunitario en cuatro cortes.",
   robots: { index: false, follow: false },
 };
 

@@ -19,12 +19,15 @@ La rama `observatorio` incorpora una demo longitudinal con dos modalidades. **Us
 
 Ejecutar `npm ci` y `node scripts/build-osan.mjs` con Node.js 24. El script verifica la muestra original y genera un sitio estático en `.osan-web/out`. Publicar exclusivamente el contenido de esa carpeta en el proyecto del Observatorio. El proyecto de gestión del Banco usa otro dominio. La configuración Git de esta rama desactiva el despliegue automático de `observatorio`.
 
-- La raíz muestra indicadores agrupados de la muestra original, con mapa, cortes sucesivos, fichas de comedores y método.
-- `/#banco-demo` permite simular cargas y consultar las fichas individuales ficticias. Se aceptan hasta 60 cambios por sesión de pestaña. Se guardan en `sessionStorage` sin enviarlos al servidor. «Restaurar muestra» descarta esos cambios.
+- La raíz abre el atlas sintético de 480 comedores en el Gran Córdoba. Permite cambiar de mapa base y explorar 15 indicadores en cuatro cortes de 2026, filtrarlos, cruzarlos por comedor y exportar agregados. `/#banco-demo` agrega las trayectorias individuales ficticias de cada comedor.
+- El generador determinista está en `atlasFixture.ts`, el diccionario en `atlasSchema.ts`, las consultas en `atlasData.ts` y el catálogo cartográfico en `mapProviders.ts`. Ver [fuentes y arquitectura para la recepción de datos](docs/osan-intake.md).
+- `/#muestra` conserva el análisis de la muestra original. `/#carga` permite editar esa muestra de prueba, independiente del atlas. Se aceptan hasta 60 cambios por sesión de pestaña. Se guardan en `sessionStorage` sin enviarlos al servidor. «Restaurar muestra» descarta esos cambios.
 - Ambas vistas son públicas. El conjunto ficticio completo se incluye en los archivos descargados por el navegador. La separación de vistas no constituye un control de acceso. La base SQLite local, las sesiones, los formularios del CRM y la API quedan fuera de la publicación.
 - Antes de trabajar con registros reales se requieren identidad y permisos en servidor, tratamiento de grupos pequeños, acuerdos de uso y una base privada separada de las salidas públicas.
 
 #### Demo local persistente
+
+El atlas usa el mismo escenario que el sitio público. La siguiente descripción de persistencia se refiere exclusivamente a la pantalla de carga (`/observatorio#carga`).
 
 Con Node.js 24, ejecutar `npm ci`, `npm run build` y `node scripts/open-observatory.mjs`. En Windows, con la aplicación compilada, también se puede usar `Abrir Observatorio.cmd`. La dirección es `http://127.0.0.1:3107/observatorio`. El servidor escucha solo en la interfaz local. Para detenerlo, presionar Ctrl+C en la ventana donde se inició.
 
