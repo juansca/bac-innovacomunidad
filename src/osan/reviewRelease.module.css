@@ -1,0 +1,92 @@
+.modal {
+  color: #123948;
+  background: #faffff;
+  border-radius: 22px;
+  padding: 26px;
+  max-width: min(580px, 94vw);
+  max-height: 90svh;
+  height: max-content;
+  font:
+    17px/1.38 var(--font-fuente),
+    sans-serif;
+  box-shadow: 0 15px 50px #06142365;
+  margin: auto;
+}
+.modal::backdrop {
+  background: #0d253cbb;
+  backdrop-filter: blur(3px);
+}
+.modal button,
+.modal summary,
+.modal input,
+.modal label {
+  cursor: pointer;
+}
+.modal small {
+  color: #006b62;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.modal h2 {
+  font-size: 26px;
+}
+.modal h3 {
+  font-size: 18px;
+  margin-top: 18px;
+}
+.modal p,
+.modal details {
+  margin: 9px 0;
+  color: #344e57;
+}
+.modal summary,
+.modal a {
+  color: #00655e;
+  font-weight: 650;
+}
+.modal label {
+  display: flex;
+  align-items: start;
+  padding: 14px;
+  gap: 12px;
+  background: #e5f1f1;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+.modal input {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  accent-color: #00776a;
+}
+.exit {
+  float: right;
+  background: #eaf4f5;
+  padding: 10px;
+  border-radius: 50%;
+}
+.save {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  padding: 11px;
+  background: #126857;
+  color: white;
+  width: 100%;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.save:disabled {
+  background: #c5d5d9;
+  color: #425664;
+  cursor: not-allowed;
+}
+.modal pre {
+  font: 13px/1.4 monospace;
+  max-height: 30vh;
+  overflow: auto;
+  background: white;
+  padding: 12px;
+}

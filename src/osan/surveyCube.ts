@@ -34,12 +34,12 @@ export type Cube = {
     measurement: string;
     schemaVersion: number;
   };
-  study: { n: number; total: number; consent: number; adult: number; complete: number }[];
+  study: { n: number; total: number; consent: number; adult: number; complete?: number }[];
   geometry: RegionMap["geometry"];
   areas: { id: string; label: string; total: number }[];
   metrics: Field[];
   pairs: { x: number; y: number; period: string; groups: Cell[] }[];
-  contexts: { id: number; dim: string; label: string; groups: string[]; question: string }[];
+  contexts: { id: number; dim?: string; label: string; groups: string[]; question: string }[];
 };
 export const anchors: Record<string, [number, number]> = {
   capital: [-31.416, -64.18],

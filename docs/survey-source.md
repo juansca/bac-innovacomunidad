@@ -28,3 +28,12 @@ Una celda porcentual contiene recuento afirmativo, base válida y faltantes. La 
 ## Compilación local
 
 Después de generar los recursos de la demo, ejecutar `node scripts/survey-map.mjs <carpeta-privada-externa>`. El compilador solo escribe la interfaz. El lector local requiere el cubo cifrado que custodia el equipo investigador. No incluir la carpeta privada en el despliegue.
+## Revisión y descarga manual
+
+El lector privado verifica la huella exacta del corte revisado antes de atender solicitudes. El botón de revisión del mapa local prepara en memoria una versión con las claves permitidas. Quedan excluidas las tablas anteriores, los identificadores de participantes y la ubicación de los hogares. La vista de revisión permite inspeccionar los datos que recibiría cada visitante. Los filtros de pantalla no limitan el contenido del archivo.
+
+Solo tras una confirmación se descarga una copia HTML sin cifrar. La plantilla de consulta se compila por separado. Carece de controles para exportar o publicar y de acceso al lector privado. La descarga no actualiza GitHub ni Vercel. La publicación del archivo resultante exige una acción manual posterior en el proyecto independiente del Observatorio. No arrastrar carpetas de trabajo al servicio de publicación.
+
+## Caracterización ambiental
+
+Con aceptación específica verificable, el equipo investigador puede definir un análisis espacial dentro de su entorno de custodia. Cada indicador derivado debe identificar fuente ambiental, resolución espacial, radio y unidad, fechas y meses cubiertos, estadístico utilizado, tratamiento de nubes y cobertura válida. Un radio alrededor de una vivienda no es equivalente a un promedio departamental. El adaptador actual no recibe coordenadas de participantes ni calcula estos indicadores.

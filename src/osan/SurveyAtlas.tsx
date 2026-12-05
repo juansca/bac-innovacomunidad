@@ -59,7 +59,15 @@ function Definition({ db, m, w }: { db: Cube; m: Field; w: WindowSlice }) {
     </>
   );
 }
-export function SurveyAtlas({ db, connected = false }: { db: Cube; connected?: boolean }) {
+export function SurveyAtlas({
+  db,
+  connected = false,
+  review,
+}: {
+  db: Cube;
+  connected?: boolean;
+  review?: import("react").ReactNode;
+}) {
   const [page, navigate] = useState(0);
   const [field, pick] = useState(initial(db));
   const [windowId, recall] = useState("annual");
@@ -159,6 +167,7 @@ export function SurveyAtlas({ db, connected = false }: { db: Cube; connected?: b
             </h1>
           </div>
           <div className={q.buttons}>
+            {review}
             <button onClick={() => show("source")}>
               <Icon name="database" />
               Corte 5 dic 2026
