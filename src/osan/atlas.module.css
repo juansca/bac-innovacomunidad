@@ -1070,3 +1070,80 @@
     margin-left: 6px;
   }
 }
+.top nav > * {
+  padding-inline: clamp(9px, 1vw, 19px);
+}
+.main footer button + button,
+.main footer a + button {
+  margin-left: 10px;
+}
+.main footer a {
+  font-size: 15px;
+  font-weight: 600;
+  margin-inline: 10px;
+}
+.indicator select {
+  text-overflow: ellipsis;
+}
+.readout p + p {
+  margin-top: 6px;
+}
+@media (min-width: 901px) and (max-width: 1145px) {
+  .top nav > * {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+  .top nav svg {
+    display: none;
+  }
+  .brand svg {
+    width: 32px;
+  }
+  .brand {
+    font-size: 26px;
+  }
+}
+@media (max-width: 685px) {
+  .brand {
+    gap: 3px;
+    font-size: 19px;
+  }
+  .brand svg {
+    width: 24px;
+  }
+  .audience {
+    padding: 6px;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .top nav > * {
+    font-size: 14px;
+    padding-inline: 2px;
+  }
+  .main footer button + button,
+  .main footer a + button {
+    margin-left: 0;
+  }
+}
+@media (max-width: 520px) {
+  .brand {
+    font-size: 0;
+  }
+  .brand svg {
+    width: 32px;
+  }
+  .top nav svg {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .top .brand {
+    display: none;
+  }
+  .audience {
+    padding: 4px;
+  }
+  .top nav > * {
+    font-size: 13px;
+  }
+}

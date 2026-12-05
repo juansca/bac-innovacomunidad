@@ -17,7 +17,7 @@ type Context = {
   service: number | null;
   freshMeals: number | null;
 };
-type Member = { id: string; initialMonths: number; states: (AtlasState | null)[] };
+type Member = { id: string; key: number; initialMonths: number; states: (AtlasState | null)[] };
 type Household = { id: string; responses: HouseholdResponse[]; members: Member[] };
 export type SyntheticGroup = { location: AtlasLocation; context: Context[]; households: Household[] };
 
@@ -129,7 +129,8 @@ export function generateGroup(location: AtlasLocation): SyntheticGroup {
         if (score > 0.8 - shift * 0.17) return "high";
         return "reference";
       });
-      return { id: `SIM-N${suffix}-${child + 1}`, initialMonths, states };
+      const key = Number(sequence) * 1000 + h * 10 + child;
+      return { id: `SIM-N${suffix}-${child + 1}`, key, initialMonths, states };
     });
     return { id: `SIM-H${suffix}`, responses, members };
   });

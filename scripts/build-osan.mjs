@@ -12,6 +12,8 @@ const root = realpathSync(fileURLToPath(new URL("../", import.meta.url)));
 const build = join(root, ".osan-web");
 const output = join(build, "out");
 const sources = [
+  "AtlasTimeline.tsx", "atlasTime.ts", "AtlasAudience.tsx", "atlasTime.module.css", "atlasMeasurements.ts",
+  "AtlasModel.tsx", "atlasModel.module.css", "atlasPredict.ts", "atlasBooster.json", "atlasCross.module.css", "crossData.ts",
   "Atlas.tsx", "AtlasPanels.tsx", "AtlasDetails.tsx", "AtlasCross.tsx", "AtlasMap.tsx", "AtlasChildren.tsx",
   "atlas.module.css", "atlasMap.module.css", "atlasChildren.module.css", "mapProviders.ts", "mapGroups.ts",
   "atlasData.ts", "atlasSchema.ts", "atlasFixture.ts", "atlasView.ts",
@@ -20,6 +22,13 @@ const sources = [
   "Quality.tsx", "quality.module.css", "Records.tsx", "records.module.css",
   "seed.json", "SiteMap.tsx",
 ];
+
+const assets = new Map([
+  ["sierras.webp","1bbe0f172b0d61a0bdb084501af8f6b53b1089e7203812e07682834aff82ddd6"],
+  ["banco.png","070d76c94bb36bb889c389d648b709336956d4dab5b2f26f33d8e962538065e8"],
+  ["innova.png","ebe131995d62ff0f44fa19daa8eeae0a4a01a0fa34125dec5eff85ab79655fa1"],
+  ["innova-name.png","b70cb1917445d8caba6577938c685c804189601d3fbc50ce0e533ed428a33f7e"],
+]);
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -64,7 +73,7 @@ function prepare(project) {
   mkdirSync(app, {recursive: true});
   mkdirSync(osan, {recursive: true});
   mkdirSync(join(project, "public"));
-  copyFileSync(join(root, "public/sierras.webp"), join(project, "public/sierras.webp"));
+  for (const name of assets.keys()) copyFileSync(join(root, "public", name), join(project, "public", name));
   copyFileSync(join(root, "tsconfig.json"), join(project, "tsconfig.json"));
   for (const name of sources) copyFileSync(join(root, "src/osan", name), join(osan, name));
   const seed = readFileSync(join(osan, "seed.json"), "utf8").replaceAll("\r\n", "\n");
@@ -95,8 +104,7 @@ function verify(directory) {
     const stat = lstatSync(file);
     const path = relative.replaceAll("\\", "/");
     if (stat.isDirectory()) continue;
-    if (path === "sierras.webp" && stat.isFile() &&
-        sha256(readFileSync(file)) === "1bbe0f172b0d61a0bdb084501af8f6b53b1089e7203812e07682834aff82ddd6") continue;
+    if (assets.has(path) && stat.isFile() && sha256(readFileSync(file)) === assets.get(path)) continue;
     if (!stat.isFile() || !/^(?:(?:index|404|_not-found)\.(?:html|txt)|(?:_not-found\/)?__next\.[\w.\-/]+\.txt|_next\/static\/[\w.\-/]+\.(?:js|css|woff2))$/.test(path)) {
       errors.push(`Unexpected file in static export: ${path}`);
       continue;

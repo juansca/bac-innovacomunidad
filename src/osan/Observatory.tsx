@@ -13,6 +13,7 @@ import { browserMode } from "./mode";
 import { readDemo, resetBrowser } from "./browser";
 import seed from "./seed.json";
 import { Atlas } from "./Atlas";
+import { route, Partners } from "./AtlasAudience";
 
 const nav = {
   overview: ["Resumen", "Panorama de la red"],
@@ -56,7 +57,7 @@ export default function Observatory() {
   // Both experiences are demonstrations. Hash navigation is not authentication.
   if (mode === "#carga") return <Workspace publicOnly={false} />;
   if (mode === "#muestra") return <Workspace key="sample" publicOnly />;
-  return <Atlas bank={mode === "#banco-demo"} />;
+  return <Atlas {...route(mode)} />;
 }
 
 async function load(date: string, publicOnly: boolean): Promise<Payload> {
@@ -483,7 +484,7 @@ function Workspace({ publicOnly }: { publicOnly: boolean }) {
             </>
           )}
           <footer className="obsFoot">
-            OSAN · Modelo longitudinal v2 <span>Uso exclusivo con datos ficticios</span>
+            <Partners/> <span>Uso exclusivo con datos ficticios</span>
           </footer>
         </main>
       </div>

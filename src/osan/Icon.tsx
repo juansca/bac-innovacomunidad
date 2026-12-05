@@ -1,4 +1,7 @@
 const paths = {
+  play: "M7 4v16l13-8z",
+  pause: "M7 5v14M17 5v14",
+  model: "M10 3h4v4h-4zM12 7v4M5 16v-5h14v5M3 16h4v4H3zM17 16h4v4h-4z",
   scatter: "M3 3v18h18M7 14h.6v.6H7zM10 9h.6v.6H10zM13 12h.6v.6H13zM16 6h.6v.6H16zM19 8h.6v.6H19z",
   policy: "M2 9l10-6 10 6H2ZM5 12v6M10 12v6M14 12v6M19 12v6M2 21h20",
   search: "M10 3a7 7 0 1 0 .01 0 M15 15l6 6",

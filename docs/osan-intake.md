@@ -44,3 +44,31 @@ Cada nueva unidad requiere su propio contrato. El cubo analítico combinaría ob
 Una opción en AWS sería ejecutar los adaptadores en un servicio privado, usar una cola para reintentos y reemplazar el depósito en memoria por PostgreSQL con PostGIS. La base debe garantizar transacciones y unicidad entre procesos. El mapa consumiría únicamente una API de consulta agregada, independiente del proveedor de infraestructura.
 
 Antes de habilitar datos reales se necesitan acuerdos de uso y resguardo específicos para infancias, controles de acceso en el servidor, trazabilidad, cifrado y plazos de conservación. La vista interna exigiría usuarios con permisos. Para el público, preparar agregados protegidos y evaluar la posibilidad de identificar personas al combinar filtros, mapas y sucesivos cortes. Mantener la demo aislada tanto del CRM como del circuito privado.
+
+## Próxima iteración
+
+### Encuesta de inseguridad alimentaria y condiciones socioeconómicas
+
+Pendiente de evaluación. No se incorporaron respuestas. Primero, solicitar el instrumento y un diccionario sin registros personales. Comparar versión, texto de pregunta, escala, código, período de recuerdo, saltos, denominador y unidad de observación. Mapear equivalencias exactas y conservar por separado los ítems similares que midan otra cosa. Validar cualquier puntaje con las reglas del instrumento correspondiente.
+
+Probar el adaptador con filas ficticias y un informe de conversión, duplicados, faltantes y rechazos. Antes de recibir registros, verificar finalidad, autorización, resguardo y criterios de enlace. No atribuir respuestas de adultos a niños ni vincular hogares por proximidad geográfica. Si falta una clave autorizada, analizar las fuentes por separado.
+
+### Medición nutricional
+
+Acordar referencias de crecimiento por edad y sexo, técnica, elegibilidad y tratamiento de valores improbables. La edad máxima del ejemplo de peso para la edad toma como orientación el [límite de la referencia de la OMS](https://www.who.int/tools/growth-reference-data-for-5to19-years/indicators/weight-for-age-5to10-years). Las curvas y los datos del atlas son ficticios. Para ingesta y signos clínicos, definir instrumentos, responsables de observación, períodos y unidades antes de ampliar el diccionario.
+
+### Consola de consulta
+
+Diseño pendiente. Empezar con preguntas sobre agregados autorizados. Mostrar la interpretación de la pregunta, los filtros, el período, la fuente, el denominador y los faltantes. El servidor debe comprobar cada consulta y bloquear intentos de reconstruir fichas individuales o de ejecutar instrucciones arbitrarias. No conectar un modelo de lenguaje a registros de niños.
+
+### Perfiles para validar con usuarios
+
+| Perfil | Tarea de prueba | Criterio para una versión con datos reales |
+| --- | --- | --- |
+| Público | Entender un indicador y recorrer las fechas | Mostrar definiciones y agregados protegidos. |
+| Equipo del Banco | Revisar faltantes y seguir trayectorias | Acceso restringido por función y territorio, con trazabilidad. |
+| Ministerio y planificación | Comparar territorios y explorar supuestos | Mostrar cobertura, incertidumbre y límites antes de interpretar diferencias. No habilitar decisiones automáticas sobre personas. |
+
+## Identidad visual
+
+Las imágenes se sirven desde el propio sitio. Fuentes institucionales del [Banco de Alimentos Córdoba](https://bancodealimentoscba.org.ar/wp-content/uploads/2026/02/logo400.png) y de InnovaComunidad, [símbolo](https://innovacomunidad.com/wp-content/uploads/2025/04/cropped-Imagotipo_avatar.png) y [nombre](https://innovacomunidad.com/wp-content/uploads/2025/03/Imagotipo_texto-1024x104.png).

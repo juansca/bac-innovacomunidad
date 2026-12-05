@@ -10,6 +10,7 @@
   line-height: 1.35;
 }
 .legend {
+  margin-bottom: 10px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
@@ -62,6 +63,40 @@
   font-variant-numeric: tabular-nums;
   line-height: 1.18;
 }
+.grid td {
+  white-space: nowrap;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.toolbar > div {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #e6f1f0;
+  flex-wrap: wrap;
+}
+.toolbar button {
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 9px;
+}
+.toolbar button[aria-pressed="true"] {
+  color: white;
+  background: #007967;
+}
+.toolbar select {
+  border-radius: 12px;
+  background: white;
+  border: 1px solid #b5d6d4;
+  padding: 8px 12px;
+  max-width: 100%;
+}
 .grid :is(th, td) {
   border-bottom: 1px solid #e0eae8;
   padding: 8px 10px;
@@ -107,6 +142,13 @@
   background: #f1f6f5;
 }
 @media (max-width: 520px) {
+  .toolbar button {
+    font-size: 14px;
+    padding: 6px 8px;
+  }
+  .toolbar select {
+    width: 100%;
+  }
   .grid :is(th, td) {
     padding-inline: 7px;
     font-size: 13px;

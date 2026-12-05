@@ -9,7 +9,7 @@ export type AtlasLocation = {
 };
 
 // For percentages sum counts positives. For means sum adds the original values.
-// n counts known values and total includes missing observations.
+// n counts known values. total counts eligible observations including missing values.
 export type Measure = { sum: number; n: number; total: number; value: number | null };
 export type AtlasSummary = {
   children: number;
@@ -38,11 +38,13 @@ export type AtlasMetric = {
   unit: string;
   decimals: number;
   description: string;
+  note?: string;
   base: "niños" | "hogares" | "comedores";
   breaks: [number, number, number];
 };
 
 const [nutrition, social, environment, policy, food] = atlasDimensions;
+const ageNote = "Diferencia frente a una curva ficticia por edad en meses y sexo.";
 
 // Map cut points describe the simulation. They are not clinical thresholds.
 export const atlasMetrics: AtlasMetric[] = [
@@ -88,6 +90,96 @@ export const atlasMetrics: AtlasMetric[] = [
     decimals: 1,
     breaks: [75, 85, 95],
     description: "Niños con categoría nutricional asignada sobre todos los niños del grupo seleccionado.",
+  },
+  {
+    id: "weight",
+    dimension: nutrition,
+    label: "Peso medio",
+    base: "niños",
+    unit: "kg",
+    decimals: 1,
+    breaks: [26, 34, 42],
+    description: "Promedio de los pesos individuales simulados del corte. Depende de las edades del grupo.",
+  },
+  {
+    id: "height",
+    dimension: nutrition,
+    label: "Talla media",
+    base: "niños",
+    unit: "cm",
+    decimals: 1,
+    breaks: [127, 136, 145],
+    description: "Promedio de las tallas individuales simuladas del corte. Depende de las edades del grupo.",
+  },
+  {
+    id: "bmi",
+    dimension: nutrition,
+    label: "IMC medio",
+    base: "niños",
+    unit: "kg/m²",
+    decimals: 2,
+    breaks: [16.8, 17.5, 18.2],
+    description:
+      "Para cada niño se divide el peso en kg por la talla en metros al cuadrado. Se promedian los índices individuales con dato. La categoría simulada interviene en la generación de los valores.",
+  },
+  {
+    id: "weightAge",
+    dimension: nutrition,
+    label: "Peso/edad · desvío",
+    base: "niños",
+    unit: "kg",
+    decimals: 2,
+    breaks: [-0.4, 0, 0.4],
+    note: "Solo de 24 a 120 meses. " + ageNote,
+    description:
+      "De 24 a 120 meses inclusive. Peso de cada niño menos el valor de una curva ficticia para su edad en meses y sexo, promediado en kg. Se excluyen del total los niños fuera de ese rango. Sin interpretación clínica.",
+  },
+  {
+    id: "heightAge",
+    dimension: nutrition,
+    label: "Talla/edad · desvío",
+    base: "niños",
+    unit: "cm",
+    decimals: 2,
+    breaks: [-0.8, 0, 0.8],
+    note: ageNote,
+    description:
+      "Media en cm de las diferencias entre cada talla y el valor de una curva ficticia para la edad en meses y el sexo del niño. Sin interpretación clínica.",
+  },
+  {
+    id: "bmiAge",
+    dimension: nutrition,
+    label: "IMC/edad · desvío",
+    base: "niños",
+    unit: "kg/m²",
+    decimals: 2,
+    breaks: [-0.12, 0, 0.12],
+    note: ageNote,
+    description:
+      "Media de las diferencias entre cada IMC y el valor de una curva ficticia para la edad en meses y el sexo del niño. El generador incorpora la categoría simulada. Sin interpretación clínica.",
+  },
+  {
+    id: "fruit",
+    dimension: nutrition,
+    label: "Consumo de fruta",
+    base: "niños",
+    unit: "días/sem.",
+    decimals: 1,
+    breaks: [3.2, 3.5, 3.8],
+    description:
+      "Días con consumo de fruta en los últimos siete días, en promedio entre los niños con respuesta ficticia. Describe frecuencia. No estima porciones, nutrientes ni calidad global de la dieta.",
+  },
+  {
+    id: "pallor",
+    dimension: nutrition,
+    label: "Palidez registrada",
+    base: "niños",
+    unit: "%",
+    decimals: 1,
+    breaks: [5, 10, 15],
+    note: "Signo ficticio sin valor diagnóstico.",
+    description:
+      "Niños con palidez entre quienes tienen respuesta afirmativa o negativa en el corte. El signo se genera al azar como ejemplo de registro clínico, sin inferir causa ni diagnóstico.",
   },
   {
     id: "income",

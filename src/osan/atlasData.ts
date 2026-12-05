@@ -9,6 +9,7 @@ import {
   type Measure,
 } from "./atlasSchema";
 import { generateGroup, syntheticLocations, type HouseholdResponse, type SyntheticGroup } from "./atlasFixture";
+import { generateVisit, visitFields, weightAgeEligible, type SyntheticVisit } from "./atlasMeasurements";
 
 export * from "./atlasSchema";
 export { atlasLocalities, atlasScenarioVersion } from "./atlasFixture";
@@ -61,6 +62,11 @@ function aggregate(group: SyntheticGroup, wave: number, age: string): AtlasRow {
       count(metrics.outside, state === null ? null : state !== "reference");
       count(metrics.low, state === null ? null : state === "low");
       count(metrics.high, state === null ? null : state === "high");
+      const visit = generateVisit(child, wave);
+      for (const field of visitFields) {
+        if (field === "weightAge" && !weightAgeEligible(visit.months)) continue;
+        count(metrics[field], visit[field]);
+      }
     }
     if (included) {
       row.households++;
@@ -134,6 +140,7 @@ export type AtlasChild = {
   householdId: string;
   ageYears: number;
   states: (AtlasState | null)[];
+  visits: SyntheticVisit[];
   household: HouseholdResponse;
 };
 
@@ -151,6 +158,7 @@ export function atlasChildren(siteId: string, wave = 3, age = ""): AtlasChild[] 
           householdId: household.id,
           ageYears: years,
           states: child.states,
+          visits: atlasWaves.map((_, cut) => generateVisit(child, cut)),
           household: household.responses[wave],
         });
       }

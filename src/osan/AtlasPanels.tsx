@@ -23,7 +23,7 @@ export function Legend({ metric }: { metric: AtlasMetric }) {
   );
 }
 
-function Trend({
+export function Trend({
   metric,
   series,
   wave,
@@ -46,7 +46,7 @@ function Trend({
     .join(" ");
   return (
     <div className={s.trend}>
-      <span>Evolución · 2026</span>
+      <span>Valor por corte · 2026</span>
       <svg viewBox="0 0 280 76" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="osan-trend" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
@@ -185,6 +185,8 @@ export function MeasureCard({
   open,
   bank,
   site,
+  guide,
+  onGuide,
 }: {
   metric: AtlasMetric;
   options: AtlasMetric[];
@@ -197,6 +199,8 @@ export function MeasureCard({
   open: (v: "profile" | "children" | "find") => void;
   bank: boolean;
   site: boolean;
+  guide: string;
+  onGuide: () => void;
 }) {
   const { value, n, total, sum } = summary.metrics[metric.id];
   return (
@@ -218,7 +222,9 @@ export function MeasureCard({
           <Icon name="down" size={17} />
         </label>
         <div className={s.metric}>
-          <strong>{value === null ? "Sin dato" : formatMetric({ ...metric, unit: "" }, value)}</strong>
+          <strong>
+            {value === null ? (total ? "Sin dato" : "No aplica") : formatMetric({ ...metric, unit: "" }, value)}
+          </strong>
           {value !== null && metric.unit}
         </div>
         <p>
@@ -226,10 +232,15 @@ export function MeasureCard({
           {count(n)} {metric.base} {metric.id === "coverage" ? "en el corte" : "con dato"}
           {total > n ? " · " + count(total - n) + " sin dato" : ""}
         </p>
+        {metric.note && <p>{metric.note}</p>}
       </div>
       <Trend metric={metric} series={series} wave={wave} change={setWave} />
       <StateBar summary={summary} />
       <div className={s.actions}>
+        <button onClick={onGuide}>
+          {guide}
+          <Icon name="right" size={17} />
+        </button>
         <button onClick={() => open("profile")}>
           Ver todos los indicadores
           <Icon name="arrow" size={17} />

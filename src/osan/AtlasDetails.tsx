@@ -9,6 +9,7 @@ import {
 } from "./atlasSchema";
 import { Icon } from "./Icon";
 import { count, paint } from "./atlasView";
+import type { TimeFrame } from "./atlasTime";
 import s from "./atlas.module.css";
 
 export function Dialog({
@@ -75,7 +76,7 @@ export function Profile({
                     <p>{m.description}</p>
                   </div>
                   <aside>
-                    <b>{formatMetric(m, value)}</b>
+                    <b>{total ? formatMetric(m, value) : "No aplica"}</b>
                     <small>
                       {count(n)} de {count(total)} {m.base}{" "}
                       {i === 0 && m.id === "coverage" ? "incluidos" : "con dato"}
@@ -97,15 +98,18 @@ const normalize = (text: string) =>
     .replace(/[\u0300-\u036f]/g, "");
 
 export function Directory({
+  history,
   rows,
   columns,
   pick,
 }: {
   rows: AtlasRow[];
+  history?: TimeFrame;
   columns: AtlasMetric[];
   pick: (id: string) => void;
 }) {
   const [term, setTerm] = useState("");
+  const values = new Map(history?.items.map((item) => [item.row.id, item]));
   const found = rows.filter((row) =>
     normalize(row.name + " " + row.locality + " " + row.id).includes(normalize(term.trim())),
   );
@@ -127,7 +131,7 @@ export function Directory({
           <thead>
             <tr>
               <th>Comedor</th>
-              <th>Niños</th>
+              {!history && <th>Niños</th>}
               {columns.map((m) => (
                 <th key={m.id}>{m.label}</th>
               ))}
@@ -144,11 +148,18 @@ export function Directory({
                     {row.id} · {row.locality}
                   </small>
                 </td>
-                <td>{count(row.children)}</td>
+                {!history && <td>{count(row.children)}</td>}
                 {columns.map((m, i) => (
                   <td key={m.id}>
-                    {i === 0 && <i style={{ background: paint(m, row.metrics[m.id].value) }} />}
-                    {formatMetric(m, row.metrics[m.id].value)}
+                    {i === 0 && (
+                      <i
+                        style={{
+                          background: values.get(row.id)?.point.color ?? paint(m, row.metrics[m.id].value),
+                        }}
+                      />
+                    )}
+                    {values.get(row.id)?.stat.display ??
+                      (row.metrics[m.id].total ? formatMetric(m, row.metrics[m.id].value) : "No aplica")}
                   </td>
                 ))}
               </tr>
@@ -197,6 +208,12 @@ export function Method() {
       </p>
       <h3>Resultados y variables de contexto</h3>
       <p>
+        Peso, talla e IMC se generan con curvas ficticias por edad en meses y sexo. La categoría nutricional
+        interviene en el peso y el IMC. Los desvíos se expresan en las unidades originales. No equivalen a
+        puntuaciones Z. El peso para la edad incluye sólo a quienes tienen de 24 a 120 meses. Los días con consumo
+        de fruta y la palidez son ejemplos de registros simulados.
+      </p>
+      <p>
         El generador introduce diferencias aleatorias compartidas dentro de cada comedor y hogar. Algunas
         asociaciones aparecen por construcción. Las dimensiones de contexto son ilustrativas y no reproducen un
         instrumento validado.
@@ -212,11 +229,23 @@ export function Method() {
         quedan sin valor. Las bases cartográficas son reales. Los índices ambientales son sintéticos e
         independientes de las imágenes mostradas.
       </p>
+      <h3>Tiempo, cruces y escenarios</h3>
+      <p>
+        Situación actual muestra el último corte disponible. En Historia, Cambio compara los comedores con dato en
+        ambas fechas. La población con dato puede variar. El color indica la dirección de la diferencia redondeada
+        a la precisión del indicador. Acumulado combina las observaciones disponibles en el intervalo, incluidas
+        las repetidas.
+      </p>
+      <p>
+        Cruces compara indicadores agrupados por comedor. En Modelado, el XGBoost predice para comedores
+        sintéticos. Cambiar las entradas muestra cómo responde el modelo y no estima el efecto de una política.
+      </p>
       <h3>Alcance de la prueba</h3>
       <p>
-        Ambas vistas son abiertas. Los proveedores cartográficos reciben solicitudes de imágenes del área visible,
-        sin las fichas ni los indicadores. La carga de prueba usa una <a href="#muestra">muestra independiente</a>.
-        No hay conexión activa a instrumentos externos ni al CRM. Usá exclusivamente datos ficticios.
+        Los tres perfiles son abiertos. Los proveedores cartográficos reciben solicitudes de imágenes del área
+        visible, sin las fichas ni los indicadores. La carga de prueba usa una{" "}
+        <a href="#muestra">muestra independiente</a>. No hay conexión activa a instrumentos externos ni al CRM. Usá
+        exclusivamente datos ficticios.
       </p>
     </article>
   );

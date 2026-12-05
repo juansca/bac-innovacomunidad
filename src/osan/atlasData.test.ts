@@ -50,7 +50,8 @@ describe("synthetic territorial scenario", () => {
       expect(rows.some((site) => site.metrics.outside.value === null)).toBe(true);
       for (const m of atlasMetrics) {
         const value = metrics[m.id];
-        expect(value.total).toBe({ niños: children, hogares: households, comedores: rows.length }[m.base]);
+        if (m.id === "weightAge") expect(value.total).toBeLessThan(children);
+        else expect(value.total).toBe({ niños: children, hogares: households, comedores: rows.length }[m.base]);
         if (m.id !== "coverage") expect(value.n).toBeLessThan(value.total);
         expect(value.n).toBeGreaterThan(0);
         expect(value.value).toBeCloseTo(((m.unit === "%" ? 100 : 1) * value.sum) / value.n);
