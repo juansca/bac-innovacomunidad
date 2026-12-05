@@ -199,7 +199,15 @@ export function Method() {
       <p>
         Los círculos numerados agrupan comedores cercanos. Cada color del anillo corresponde a una fracción de esos
         comedores. Acercá el mapa para separarlos. Las escalas son fijas por indicador y usan el valor anterior al
-        redondeo. Un color indica magnitud, sin calificar el territorio.
+        redondeo.
+      </p>
+      <p>
+        En la simulación, el verde marca el rango más favorable del indicador, el amarillo y el ámbar los
+        intermedios y el rojo el menos favorable. En Cambio, el amarillo indica que el valor se mantuvo a la
+        precisión mostrada. Para las medidas corporales, los índices ambientales y las prestaciones públicas, los
+        azules y violetas muestran diferencias sin asignarles un sentido favorable. El gris indica que falta el
+        dato, que la medida no aplica o que no hay dos fechas comparables. Los rangos son ilustrativos y carecen de
+        valor diagnóstico.
       </p>
       <p>
         Los filtros cambian el conjunto analizado. Acercar o mover el mapa no modifica los totales. Al elegir un

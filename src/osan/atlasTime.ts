@@ -1,8 +1,7 @@
 import { type AtlasMetric, type AtlasRow, type Measure, formatMetric } from "./atlasSchema";
-import { palette, paint } from "./atlasView";
+import { scaleFor, paint } from "./atlasView";
 
 export type TimeMode = "slice" | "delta" | "pool";
-export const changeColors = ["#2568af", "#806da6", "#cc5a27", "#747e83"];
 
 function sumOf(list: Measure[], metric: AtlasMetric): Measure {
   let sum = 0,
@@ -25,7 +24,8 @@ export function changeLabel(metric: AtlasMetric, d: number | null) {
   );
 }
 export function changeColor(metric: AtlasMetric, d: number | null) {
-  if (d === null) return changeColors[3];
+  const changeColors = scaleFor(metric).change;
+  if (d === null || !Number.isFinite(d)) return changeColors[3];
   return changeColors[1 + Math.sign(Number(d.toFixed(metric.decimals)))];
 }
 
@@ -81,7 +81,7 @@ export function timeFrame(cuts: AtlasRow[][], metric: AtlasMetric, mode: TimeMod
   return {
     items,
     overall: describe(records),
-    colors: delta ? changeColors : palette,
+    colors: delta ? scaleFor(metric).change : scaleFor(metric).levels,
     points: items.map((s) => s.point),
   };
 }

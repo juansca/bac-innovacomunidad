@@ -1,11 +1,41 @@
 import { atlasMetrics, type AtlasMetric, type AtlasRow } from "./atlasSchema";
 
-export const palette = ["#138475", "#60ac98", "#d59a28", "#c65340", "#707687"];
+export const tones = {
+  green: "#107744",
+  yellow: "#edc735",
+  amber: "#ea861b",
+  red: "#bf2540",
+  gray: "#667284",
+  blue: "#28659c",
+} as const;
+const { green, yellow, amber, red, gray, blue } = tones;
+
+// Legend order is always numeric. The last swatch is reserved for unavailable data.
+const scales = {
+  lower: {
+    levels: [green, yellow, amber, red, gray],
+    change: [green, yellow, red, gray],
+    hint: "Menor es más favorable",
+  },
+  higher: {
+    levels: [red, amber, yellow, green, gray],
+    change: [red, yellow, green, gray],
+    hint: "Mayor es más favorable",
+  },
+  neutral: {
+    levels: ["#9adced", "#48a1ce", blue, "#332467", gray],
+    change: [blue, "#abdbe3", "#752785", gray],
+    hint: "Escala descriptiva",
+  },
+} as const;
+export const scaleFor = (metric: AtlasMetric) => scales[metric.favorable];
 export const count = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 export const decimal = (n: number) => String(n).replace(".", ",");
 
 export function paint(metric: AtlasMetric, value: number | null) {
-  return palette[value === null ? 4 : metric.breaks.filter((cut) => value >= cut).length];
+  return scaleFor(metric).levels[
+    value === null || !Number.isFinite(value) ? 4 : metric.breaks.filter((cut) => value >= cut).length
+  ];
 }
 
 // Long format preserves missing values and sufficient statistics for aggregation.

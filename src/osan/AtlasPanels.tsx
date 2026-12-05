@@ -1,20 +1,27 @@
 import type { CSSProperties } from "react";
 import { atlasWaves, formatMetric, type AtlasMetric, type AtlasRow, type AtlasSummary } from "./atlasSchema";
-import { count, decimal, palette } from "./atlasView";
+import { count, decimal, scaleFor } from "./atlasView";
 import { Icon } from "./Icon";
 import s from "./atlas.module.css";
 
 export function Legend({ metric }: { metric: AtlasMetric }) {
   const [a, b, c] = metric.breaks.map(decimal);
+  const { levels, hint } = scaleFor(metric);
   return (
     <div className={s.legend}>
       <b>
-        {metric.label} {metric.unit && "(" + metric.unit + ")"}
+        {metric.label} {metric.unit && "(" + metric.unit + ")"} <small>· {hint}</small>
       </b>
       <div>
-        {["< " + a, a + " a <" + b, b + " a <" + c, "≥ " + c, "Sin dato"].map((label, i) => (
+        {[
+          "< " + a,
+          a + " a <" + b,
+          b + " a <" + c,
+          "≥ " + c,
+          metric.id === "weightAge" ? "Sin dato / no aplica" : "Sin dato",
+        ].map((label, i) => (
           <span key={label}>
-            <i style={{ background: palette[i] }} />
+            <i style={{ background: levels[i] }} />
             {label}
           </span>
         ))}

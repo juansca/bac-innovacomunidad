@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { timeFrame, changeColors, changeLabel, changeColor } from "./atlasTime";
+import { timeFrame, changeLabel, changeColor } from "./atlasTime";
+import { tones } from "./atlasView";
 import { atlasMetrics, atlasRows, summarize } from "./atlasData";
 import { route, path, sections, views, type Area, type Audience } from "./AtlasAudience";
 
@@ -20,7 +21,7 @@ describe("temporal queries", () => {
     expect(overall).toMatchObject({ sites: 3, matched: 1, value: -35, display: "-35,0 pp" });
     expect(items.map((s) => s.stat.value)).toEqual([-35, null, null]);
     expect(changeLabel(metric, -0.0001)).toBe("0,0 pp");
-    expect(changeColor(metric, 0.0001)).toBe(changeColors[1]);
+    expect(changeColor(metric, 0.0001)).toBe(tones.yellow);
   });
   it("pools counts across cuts instead of averaging percentages", () => {
     const { overall } = timeFrame(cuts, metric, "pool", 0, 1);

@@ -40,6 +40,7 @@ export type AtlasMetric = {
   description: string;
   note?: string;
   base: "niños" | "hogares" | "comedores";
+  favorable: "higher" | "lower" | "neutral";
   breaks: [number, number, number];
 };
 
@@ -50,6 +51,7 @@ const ageNote = "Diferencia frente a una curva ficticia por edad en meses y sexo
 export const atlasMetrics: AtlasMetric[] = [
   {
     id: "outside",
+    favorable: "lower",
     dimension: nutrition,
     label: "Fuera de referencia",
     base: "niños",
@@ -61,6 +63,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "low",
+    favorable: "lower",
     dimension: nutrition,
     label: "Por debajo de referencia",
     base: "niños",
@@ -72,6 +75,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "high",
+    favorable: "lower",
     dimension: nutrition,
     label: "Por encima de referencia",
     base: "niños",
@@ -83,6 +87,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "coverage",
+    favorable: "higher",
     dimension: nutrition,
     label: "Cobertura del registro",
     base: "niños",
@@ -93,6 +98,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "weight",
+    favorable: "neutral",
     dimension: nutrition,
     label: "Peso medio",
     base: "niños",
@@ -103,6 +109,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "height",
+    favorable: "neutral",
     dimension: nutrition,
     label: "Talla media",
     base: "niños",
@@ -113,6 +120,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "bmi",
+    favorable: "neutral",
     dimension: nutrition,
     label: "IMC medio",
     base: "niños",
@@ -124,6 +132,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "weightAge",
+    favorable: "neutral",
     dimension: nutrition,
     label: "Peso/edad · desvío",
     base: "niños",
@@ -136,6 +145,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "heightAge",
+    favorable: "neutral",
     dimension: nutrition,
     label: "Talla/edad · desvío",
     base: "niños",
@@ -148,6 +158,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "bmiAge",
+    favorable: "neutral",
     dimension: nutrition,
     label: "IMC/edad · desvío",
     base: "niños",
@@ -160,6 +171,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "fruit",
+    favorable: "higher",
     dimension: nutrition,
     label: "Consumo de fruta",
     base: "niños",
@@ -171,6 +183,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "pallor",
+    favorable: "lower",
     dimension: nutrition,
     label: "Palidez registrada",
     base: "niños",
@@ -183,6 +196,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "income",
+    favorable: "lower",
     dimension: social,
     label: "Ingresos irregulares",
     base: "hogares",
@@ -194,6 +208,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "crowding",
+    favorable: "lower",
     dimension: social,
     label: "Más de 3 por dormitorio",
     base: "hogares",
@@ -205,6 +220,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "water",
+    favorable: "lower",
     dimension: social,
     label: "Sin agua de red",
     base: "hogares",
@@ -215,6 +231,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "ndvi",
+    favorable: "neutral",
     dimension: environment,
     label: "Verdor · NDVI",
     base: "comedores",
@@ -226,6 +243,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "temperature",
+    favorable: "neutral",
     dimension: environment,
     label: "Temperatura superficial",
     base: "comedores",
@@ -237,6 +255,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "ndbi",
+    favorable: "neutral",
     dimension: environment,
     label: "Área construida · NDBI",
     base: "comedores",
@@ -248,6 +267,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "transfer",
+    favorable: "neutral",
     dimension: policy,
     label: "Transferencia pública",
     base: "hogares",
@@ -259,6 +279,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "assistance",
+    favorable: "neutral",
     dimension: policy,
     label: "Asistencia alimentaria",
     base: "hogares",
@@ -270,6 +291,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "produce",
+    favorable: "higher",
     dimension: food,
     label: "Oferta de frutas y verduras",
     base: "comedores",
@@ -281,6 +303,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "service",
+    favorable: "higher",
     dimension: food,
     label: "Frecuencia del servicio",
     base: "comedores",
@@ -291,6 +314,7 @@ export const atlasMetrics: AtlasMetric[] = [
   },
   {
     id: "freshMeals",
+    favorable: "higher",
     dimension: food,
     label: "Comidas con verduras",
     base: "comedores",

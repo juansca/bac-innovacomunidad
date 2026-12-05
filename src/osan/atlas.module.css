@@ -299,6 +299,16 @@
   font-size: 14px;
   pointer-events: none;
 }
+.legend small {
+  display: inline-block;
+  font-weight: 600;
+  color: #3b5462;
+  font-size: 13px;
+}
+.legend i,
+.directory i {
+  box-shadow: inset 0 0 0 1px #18324545;
+}
 .legend > div {
   display: flex;
   gap: 13px;

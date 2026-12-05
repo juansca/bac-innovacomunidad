@@ -1,8 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Icon } from "./Icon";
 import { atlasWaves, formatMetric, type AtlasMetric } from "./atlasSchema";
-import { type TimeMode, type TimeFrame, changeColors } from "./atlasTime";
-import { count } from "./atlasView";
+import { type TimeMode, type TimeFrame } from "./atlasTime";
+import { count, scaleFor } from "./atlasView";
 import { Trend } from "./AtlasPanels";
 import s from "./atlas.module.css";
 import t from "./atlasTime.module.css";
@@ -114,15 +114,17 @@ export function Timeline({
 }
 
 export function DeltaLegend({ metric }: { metric: AtlasMetric }) {
+  const { change, hint } = scaleFor(metric);
   return (
     <div className={s.legend}>
       <b>
-        {metric.label} · cambio {metric.unit === "%" ? "(pp)" : metric.unit ? "(" + metric.unit + ")" : ""}
+        {metric.label} · cambio {metric.unit === "%" ? "(pp)" : metric.unit ? "(" + metric.unit + ")" : ""}{" "}
+        <small>· {hint}</small>
       </b>
       <div>
         {["Bajó", "Igual", "Subió", "Sin par"].map((v, i) => (
           <span key={v}>
-            <i style={{ background: changeColors[i] }} />
+            <i style={{ background: change[i] }} />
             {v}
           </span>
         ))}

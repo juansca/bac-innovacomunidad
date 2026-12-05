@@ -1,6 +1,7 @@
 import { useState, useRef, useId } from "react";
 import { environmentAt, type Row, type Tables, type Site } from "./model";
 import { count, pct, num, when } from "./analysis";
+import { tones } from "./atlasView";
 import { Icon } from "./Icon";
 
 const locations: Record<string, [number, number]> = {
@@ -8,7 +9,7 @@ const locations: Record<string, [number, number]> = {
   "DEMO-C02": [58, 70],
   "DEMO-C03": [77, 30],
 };
-const palette = ["#087f74", "#ac6621", "#566ca8", "#596872"];
+const coverageColors = [tones.green, tones.yellow, tones.red, tones.gray];
 const roads = [
   "M-30 290L250 210L368 148L487 108L600 -30",
   "M76 -40L188 186L279 362",
@@ -158,7 +159,11 @@ export function SiteMap({
             const m = stat(id),
               [n, d] = layer === "coverage" ? [m.assessed, m.n] : [m.surveyed, m.h];
             const e = env(id);
-            const color = palette[environmental ? (e ? 0 : 3) : !d ? 3 : n === d ? 0 : n ? 1 : 2];
+            const color = environmental
+              ? e?.value == null
+                ? tones.gray
+                : tones.blue
+              : coverageColors[!d ? 3 : n === d ? 0 : n ? 1 : 2];
             const label = environmental ? num(e?.value) : pct(n, d);
             return (
               <button
@@ -169,7 +174,13 @@ export function SiteMap({
                 style={{ left: xy[0] + "%", top: xy[1] + "%", transform: `translate(-50%,-50%) scale(${1 / zoom})` }}
                 onClick={() => pick(id === selected ? "" : id)}
               >
-                <strong style={{ background: color, boxShadow: "0 0 0 8px " + color + "29, 0 2px 5px #15394938" }}>
+                <strong
+                  style={{
+                    background: color,
+                    color: color === tones.yellow ? "#102f39" : "#fff",
+                    boxShadow: "0 0 0 8px " + color + "29, 0 2px 5px #15394938",
+                  }}
+                >
                   {label}
                 </strong>
                 <span>Comedor {id.slice(-2)}</span>
@@ -203,14 +214,14 @@ export function SiteMap({
         {environmental ? (
           <span>
             {layer === "NDVI_MEAN" ? "NDVI sin unidad" : "Superficie en °C"} · 1 km ·{" "}
-            {windows.length === 1 ? windows[0] : windows.length ? "Períodos por sede" : "Sin período disponible"} · —
-            Sin datos
+            {windows.length === 1 ? windows[0] : windows.length ? "Períodos por sede" : "Sin período disponible"}.
+            El azul indica dato disponible y el gris, sin datos.
           </span>
         ) : (
           <>
             {["Completa", "Parcial", "Nula", "Sin datos"].map((label, i) => (
               <span key={label}>
-                <i style={{ background: palette[i] }} />
+                <i style={{ background: coverageColors[i], boxShadow: "0 0 0 1px #102f397f" }} />
                 {label}
               </span>
             ))}
