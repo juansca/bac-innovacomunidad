@@ -1,38 +1,51 @@
 .partners {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  grid-template-columns: auto auto auto;
+  gap: 3px 12px;
+  padding: 5px 13px 6px;
+  color: #243b54;
+  border-radius: 12px;
+  background: #fff;
+}
+.partners > span {
   display: flex;
   align-items: center;
-  gap: 0;
-  border-radius: 11px;
-  background: #fefefe;
-  padding: 5px 14px;
-  margin: 0 6px;
-}
-.partners a {
-  font-size: 11px;
-  line-height: 1;
+  gap: 10px;
+  width: 100%;
+  grid-column: 1/-1;
+  font-size: 12px;
   font-weight: 600;
-  color: #364977;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  text-align: center;
+  line-height: 1;
 }
-.partners a:first-child {
-  color: #4a505e;
-  padding-right: 14px;
-  border-right: 1px solid #d4dde5;
+.partners > span::before,
+.partners > span::after {
+  content: "";
+  background: #d8e3e8;
+  height: 1px;
+  flex: 1;
 }
-.partners a + a {
-  padding-left: 14px;
+.partners b {
+  font-size: 14px;
+  font-weight: 400;
+  color: #465c66;
 }
 .partners a span {
   display: flex;
-  align-items: center;
   gap: 5px;
-  height: 27px;
+  align-items: center;
 }
 .partners img {
   height: auto;
+}
+a.powered {
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.powered:hover {
+  text-decoration: underline;
 }
 .stamp {
   align-self: stretch;
@@ -248,16 +261,11 @@
 }
 @media (max-width: 1180px) {
   .partners {
-    padding: 4px 9px;
+    gap: 3px 8px;
+    padding: 5px 11px;
   }
-  .partners a + a {
-    padding-left: 8px;
-  }
-  .partners a:first-child {
-    padding-right: 8px;
-  }
-  .partners a img {
-    max-width: 98px;
+  .partners img:last-child {
+    max-width: 100px;
   }
   .timeline {
     padding: 9px;
@@ -269,22 +277,20 @@
 }
 @media (max-width: 685px) {
   .partners {
-    padding: 5px 8px;
-    margin: 0;
-    border-radius: 9px;
+    gap: 3px 5px;
+    padding: 5px 7px;
   }
-  .partners a {
-    font-size: 10px;
+  .partners > span {
+    font-size: 11px;
+  }
+  .partners img:last-child {
+    width: min(20.5vw, 96px);
   }
   .partners span img:first-child {
     width: 16px;
   }
-  .partners img:last-child {
-    width: min(21.5vw, 99px);
-  }
   .partners a span {
-    height: 21px;
-    gap: 3px;
+    gap: 2px;
   }
   .stamp {
     font-size: 12px;

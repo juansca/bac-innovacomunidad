@@ -10,7 +10,16 @@ const labels = {
   missing: ["—", "Sin dato"],
 };
 
-const responses = ["income", "crowding", "water", "transfer", "assistance"] as const;
+const responses = [
+  "income",
+  "crowding",
+  "water",
+  "transfer",
+  "assistance",
+  "reducedPortion",
+  "skippedMeal",
+  "foodRestriction",
+] as const;
 const fields = {
   weight: "Peso (kg)",
   height: "Talla (cm)",
@@ -53,7 +62,7 @@ export function AtlasChildren({ row, wave, age }: { row: AtlasRow; wave: number;
     history: state ? "Categorías asignadas por simulación, sin valor diagnóstico." : metrics[outcome]?.note,
     current:
       "Cada desvío se mide respecto de una curva ficticia por edad en meses y sexo. Peso/edad abarca de 24 a 120 meses. Sin valor diagnóstico.",
-    home: "Los niños de un mismo hogar comparten sus respuestas. Cada hogar se cuenta una sola vez en los indicadores.",
+    home: "Cada hogar se cuenta una vez por corte. Las restricciones por falta de recursos abarcan los últimos 30 días y pueden referirse a cualquier integrante. El indicador conjunto requiere ambas respuestas.",
   };
   return (
     <div className={s.wrapper}>
@@ -125,7 +134,7 @@ export function AtlasChildren({ row, wave, age }: { row: AtlasRow; wave: number;
                 ))}
               {view === "home" &&
                 responses.map((id) => (
-                  <th scope="col" key={id}>
+                  <th scope="col" key={id} title={metrics[id].description}>
                     {metrics[id].label}
                   </th>
                 ))}

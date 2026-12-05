@@ -106,7 +106,7 @@ function Bars({ x, y, bins, active }: Axes & { bins: Bin[]; active?: number }) {
             <small>
               {group.sites === 1 ? "1 comedor" : count(group.sites) + " comedores"}
               {group.n > 0 &&
-                " · " + count(group.n) + " de " + count(group.total) + " niños elegibles con dato de Y"}
+                " · " + count(group.n) + " de " + count(group.total) + " " + y.base + " elegibles con dato de Y"}
             </small>
           </div>
         );
@@ -135,17 +135,20 @@ export function AtlasCross({ rows, x, y, change, changeY, pick, selected }: Prop
             value={x.id}
             onChange={(e) => change(atlasMetrics.find((m) => m.id === e.target.value)!)}
           >
-            {atlasDimensions.slice(1).map((d) => (
-              <optgroup key={d} label={d}>
-                {atlasMetrics
-                  .filter((m) => m.dimension === d)
-                  .map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
+            {atlasDimensions
+              .slice(1)
+              .filter((d) => d !== y.dimension)
+              .map((d) => (
+                <optgroup key={d} label={d}>
+                  {atlasMetrics
+                    .filter((m) => m.dimension === d)
+                    .map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
           </select>
         </label>
         <label>
@@ -155,13 +158,17 @@ export function AtlasCross({ rows, x, y, change, changeY, pick, selected }: Prop
             value={y.id}
             onChange={(e) => changeY(atlasMetrics.find((m) => m.id === e.target.value)!)}
           >
-            {atlasMetrics
-              .filter((m) => m.dimension === atlasDimensions[0] && m.id !== "coverage")
-              .map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
+            {[atlasDimensions[0], atlasDimensions[5]].map((d) => (
+              <optgroup key={d} label={d}>
+                {atlasMetrics
+                  .filter((m) => m.dimension === d && m.id !== "coverage")
+                  .map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
           </select>
         </label>
       </div>
@@ -197,7 +204,7 @@ export function AtlasCross({ rows, x, y, change, changeY, pick, selected }: Prop
         )}
         <p>
           {bars
-            ? "Cada barra reúne comedores por rango de X. Y se calcula con todos los niños con dato del grupo."
+            ? "Cada barra reúne comedores por rango de X. Y se calcula con los " + y.base + " con dato del grupo."
             : "Cada punto es un comedor. Elegí uno para consultar sus datos."}{" "}
           El color sigue la escala de Y del mapa.
         </p>

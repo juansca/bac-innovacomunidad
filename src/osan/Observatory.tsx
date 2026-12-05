@@ -13,7 +13,7 @@ import { browserMode } from "./mode";
 import { readDemo, resetBrowser } from "./browser";
 import seed from "./seed.json";
 import { Atlas } from "./Atlas";
-import { route, Partners } from "./AtlasAudience";
+import { route, Partners, OsanMark, PoweredBy } from "./AtlasAudience";
 
 const nav = {
   overview: ["Resumen", "Panorama de la red"],
@@ -27,17 +27,16 @@ const nav = {
   quality: ["Método y calidad", "Metodología y calidad"],
 } as const;
 type Tab = keyof typeof nav;
-type Payload = { tables: Tables; rows: Row[]; audit: { at: string; action: string; entity: string; reason: string }[] };
+type Payload = {
+  tables: Tables;
+  rows: Row[];
+  audit: { at: string; action: string; entity: string; reason: string }[];
+};
 
 function Brand() {
   return (
     <span className="brand">
-      <svg viewBox="0 0 52 52" width="44" height="44" fill="none" aria-hidden="true">
-        <circle cx="26" cy="26" r="22" stroke="#54c5ac" strokeWidth="2.5" />
-        <circle cx="26" cy="26" r="14" stroke="#94e4cb" strokeWidth="2.5" />
-        <circle cx="26" cy="26" r="5.5" fill="#ffffff" />
-        <circle cx="41.5" cy="10.5" r="5.5" fill="#ffc379" stroke="#103943" strokeWidth="2" />
-      </svg>{" "}
+      <OsanMark />
       OSAN
     </span>
   );
@@ -107,7 +106,9 @@ function Workspace({ publicOnly }: { publicOnly: boolean }) {
         ? { ...result.payload, rows: snapshot(result.payload.tables, date) }
         : undefined;
   const rows = filterRows(data?.rows ?? [], filters);
-  const sites = (data?.tables.dining_sites ?? []).filter((s) => !filters.site || filters.site === s.dining_site_id);
+  const sites = (data?.tables.dining_sites ?? []).filter(
+    (s) => !filters.site || filters.site === s.dining_site_id,
+  );
   const current = tab === "sites" ? sites.find((s) => s.dining_site_id === selected) : undefined;
   const visibleRows = current ? rows.filter((r) => r.site.dining_site_id === current.dining_site_id) : rows;
   function go(next: Tab, id = "") {
@@ -228,7 +229,7 @@ function Workspace({ publicOnly }: { publicOnly: boolean }) {
               <Icon name="database" size={16} /> Demo local
             </span>
           )}
-          {(
+          {
             <a
               className="viewLink"
               href={publicOnly ? "#publico" : "#banco-demo"}
@@ -236,10 +237,13 @@ function Workspace({ publicOnly }: { publicOnly: boolean }) {
             >
               Volver al atlas <Icon name="arrow" size={16} />
             </a>
-          )}
+          }
         </header>
         <main className="workspace" id="obs-main">
-          <p className="labNote"><strong>Muestra de prueba independiente</strong> · Parte de 6 niños y 3 comedores. La carga en esta muestra no modifica el atlas de 480 comedores.</p>
+          <p className="labNote">
+            <strong>Muestra de prueba independiente</strong> · Parte de 6 niños y 3 comedores. La carga en esta
+            muestra no modifica el atlas de 480 comedores.
+          </p>
           {browserMode && tab === "overview" && (
             <div className="mobileTitle">
               <strong>Observatorio de Seguridad Alimentaria y Nutricional</strong>
@@ -276,8 +280,8 @@ function Workspace({ publicOnly }: { publicOnly: boolean }) {
                   </>
                 ) : (
                   <>
-                    <strong>Vista Banco · prueba abierta</strong> · Usá solo datos ficticios. Los cambios quedan en esta
-                    pestaña y no afectan la vista pública.
+                    <strong>Vista Banco · prueba abierta</strong> · Usá solo datos ficticios. Los cambios quedan en
+                    esta pestaña y no afectan la vista pública.
                   </>
                 )}
               </p>
@@ -324,7 +328,11 @@ function Workspace({ publicOnly }: { publicOnly: boolean }) {
               <>
                 <label className="siteFilter">
                   <Icon name="sites" size={16} />
-                  <select aria-label="Comedor" value={filters.site} onChange={(e) => field("site", e.target.value)}>
+                  <select
+                    aria-label="Comedor"
+                    value={filters.site}
+                    onChange={(e) => field("site", e.target.value)}
+                  >
                     <option value="">Todos los comedores</option>
                     {result?.payload?.tables.dining_sites.map((s) => (
                       <option key={s.dining_site_id} value={s.dining_site_id}>
@@ -399,7 +407,8 @@ function Workspace({ publicOnly }: { publicOnly: boolean }) {
                 </select>
               </label>
               <p>
-                Los filtros seleccionan niños y sus hogares. La edad corresponde a la última evaluación seleccionada.
+                Los filtros seleccionan niños y sus hogares. La edad corresponde a la última evaluación
+                seleccionada.
                 {!publicOnly && " El CSV incluye una fila por niño del corte."}
               </p>
             </div>
@@ -484,7 +493,7 @@ function Workspace({ publicOnly }: { publicOnly: boolean }) {
             </>
           )}
           <footer className="obsFoot">
-            <Partners/> <span>Uso exclusivo con datos ficticios</span>
+            <Partners /> <PoweredBy /> <span>Uso exclusivo con datos ficticios</span>
           </footer>
         </main>
       </div>

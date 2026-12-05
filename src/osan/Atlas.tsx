@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState, type CSSProperties } from "react";
-import { atlasAges, atlasDimensions, atlasMetrics, atlasWaves, type AtlasMetric } from "./atlasSchema";
+import { useCallback, useMemo, useState } from "react";
+import { atlasAges, atlasMetrics, atlasWaves, type AtlasMetric } from "./atlasSchema";
 import { atlasRows, atlasLocalities, summarize } from "./atlasData";
 import { AtlasModel } from "./AtlasModel";
 import {
@@ -9,31 +9,28 @@ import {
   sections,
   views,
   Partners,
+  OsanMark,
+  PoweredBy,
   LocalitySeries,
   ViewDetail,
   ViewPicker,
   type Area,
   type Audience,
 } from "./AtlasAudience";
-import { Timeline, PeriodCard, DeltaLegend } from "./AtlasTimeline";
+import { Timeline, PeriodCard } from "./AtlasTimeline";
 import { timeFrame, type TimeMode } from "./atlasTime";
 import t from "./atlasTime.module.css";
 import { downloadCut } from "./atlasView";
 import { AtlasMap } from "./AtlasMap";
 import { AtlasCross } from "./AtlasCross";
 import { AtlasChildren } from "./AtlasChildren";
-import { ScopeCard, MeasureCard, Legend } from "./AtlasPanels";
+import { ScopeCard, MeasureCard } from "./AtlasPanels";
 import { Dialog, Method, Directory, Profile } from "./AtlasDetails";
 import { Icon, type SymbolName } from "./Icon";
 import s from "./atlas.module.css";
 
-const themes: [string, SymbolName, string][] = [
-  ["Nutrición", "measure", "#087564"],
-  ["Hogares", "households", "#7550aa"],
-  ["Ambiente", "leaf", "#547722"],
-  ["Políticas", "policy", "#2465a1"],
-  ["Entorno alimentario", "sites", "#a44d25"],
-];
+import { themes, AtlasLayers } from "./AtlasLayers";
+import { AtlasCategories } from "./AtlasCategories";
 type Overlay = "series" | "view" | "guide" | "method" | "profile" | "find" | "children" | null;
 
 function Filter({
@@ -96,14 +93,33 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
   const [maximized, expand] = useState(false);
   const large = maximized && !cross && !model;
   const metric = cross ? y : mapMetric;
-  const index = atlasDimensions.indexOf(metric.dimension);
+  const theme = themes.find((item) => item.dimension === metric.dimension)!;
   const options = atlasMetrics.filter((m) => m.dimension === metric.dimension && (!cross || m.id !== "coverage"));
   const band = model ? "" : age;
   const cuts = useMemo(() => atlasWaves.map((_, i) => atlasRows(i, { age: band, locality })), [band, locality]);
   const rows = cuts[wave];
-  const row = rows.find((r) => r.id === selected);
   const frame = useMemo(() => timeFrame(cuts, metric, mode, start, wave), [cuts, metric, mode, start, wave]);
-  const active = frame.items.find((s) => s.point.id === selected)?.point.id;
+
+  // Category switches affect only the displayed markers. Keep the extent and analytic denominator fixed.
+  const [filter, setFilter] = useState<{ key: string; colors: string[] }>();
+  const scale = metric.id + (mode === "delta" ? ":change" : ":level");
+  const colors: readonly string[] = !cross && filter?.key === scale ? filter.colors : frame.colors;
+  const points = useMemo(() => frame.points.filter((p) => colors.includes(p.color)), [colors, frame]);
+  const active = points.find((p) => p.id === selected)?.id;
+  const row = rows.find((r) => r.id === active);
+  function visible(next: string[]) {
+    setFilter({ key: scale, colors: next });
+    if (selected && !frame.points.some((p) => selected === p.id && next.includes(p.color))) pick(null);
+  }
+  function selectFromTable(id: string) {
+    const point = frame.points.find((p) => p.id === id);
+    if (point && !colors.includes(point.color)) setFilter({ key: scale, colors: [...colors, point.color] });
+    select(id);
+  }
+  function changeY(m: AtlasMetric) {
+    if (m.dimension === x.dimension) setX(atlasMetrics.find((option) => option.id === "income")!);
+    setY(m);
+  }
   const sums = useMemo(
     () => cuts.map((list) => summarize(active ? list.filter((item) => item.id === active) : list)),
     [cuts, active],
@@ -118,6 +134,7 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
       requestAnimationFrame(() => document.getElementById("atlas-summary")?.scrollIntoView());
   }, []);
   function onMap(m: AtlasMetric) {
+    if (m.id !== mapMetric.id) setFilter(undefined);
     setMetric(m);
     if (cross) {
       setPeriod("slice");
@@ -147,12 +164,7 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
       </a>
       <header className={s.top}>
         <div className={s.brand}>
-          <svg viewBox="0 0 48 48" width="46" height="46" fill="none" aria-hidden="true">
-            <circle cx="24" cy="24" r="21" stroke="#73E5C5" strokeWidth="2" />
-            <circle cx="24" cy="24" r="13" stroke="#b0fae0" strokeWidth="2.5" />
-            <circle cx="24" cy="24" r="5" fill="#fff" />
-            <circle cx="39" cy="9" r="5" fill="#ffc76a" stroke="#113e48" strokeWidth="1.6" />
-          </svg>
+          <OsanMark />
           OSAN
         </div>
         <Partners />
@@ -259,45 +271,18 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
         ) : (
           <div className={s.grid} data-large={large}>
             {cross ? (
-              <AtlasCross rows={rows} x={x} y={y} changeY={setY} change={setX} pick={select} selected={selected} />
+              <AtlasCross
+                rows={rows}
+                x={x}
+                y={y}
+                changeY={changeY}
+                change={setX}
+                pick={select}
+                selected={selected}
+              />
             ) : (
               <section className={s.panel} aria-label="Mapa de comedores">
-                <div className={s.tabs} aria-label="Dimensiones">
-                  {themes.map(([title, icon, tone], i) => (
-                    <button
-                      key={title}
-                      aria-pressed={index === i}
-                      onClick={() => onMap(atlasMetrics.find((m) => m.dimension === atlasDimensions[i])!)}
-                      style={{ "--tone": tone } as CSSProperties}
-                      title={atlasDimensions[i]}
-                    >
-                      <Icon name={icon} size={18} />
-                      {title}
-                    </button>
-                  ))}
-                </div>
-                <label className={s.compactLayers} style={{ "--tone": themes[index][2] } as CSSProperties}>
-                  <Icon name={themes[index][1]} />
-                  <select
-                    value={metric.id}
-                    aria-label="Indicador del mapa"
-                    onChange={(e) => onMap(atlasMetrics.find((m) => m.id === e.target.value)!)}
-                  >
-                    {atlasDimensions.map((d) => (
-                      <optgroup key={d} label={d}>
-                        {atlasMetrics
-                          .filter((m) => m.dimension === d)
-                          .map((m) => (
-                            <option key={m.id} value={m.id}>
-                              {m.label}
-                            </option>
-                          ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                  <Icon name="down" size={16} />
-                  <b>{frame.items.length} comedores</b>
-                </label>
+                <AtlasLayers metric={metric} change={onMap} />
                 {history && (
                   <Timeline
                     mode={mode}
@@ -312,10 +297,16 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
                 <div className={s.canvas}>
                   <AtlasMap
                     colors={frame.colors}
-                    points={frame.points}
+                    extent={frame.points}
+                    points={points}
                     selectedId={active ?? null}
                     onSelect={select}
                   />
+                  {!points.length && (
+                    <button className={s.noPoints} onClick={() => setFilter(undefined)}>
+                      Sin puntos visibles · Mostrar todos
+                    </button>
+                  )}
                   <button
                     className={s.enlarge}
                     aria-label={large ? "Reducir mapa" : "Ampliar mapa"}
@@ -326,7 +317,13 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
                     <Icon name={large ? "close" : "expand"} />
                   </button>
                 </div>
-                {mode === "delta" ? <DeltaLegend metric={metric} /> : <Legend metric={metric} />}
+                <AtlasCategories
+                  frame={frame}
+                  metric={metric}
+                  delta={mode === "delta"}
+                  enabled={colors}
+                  change={visible}
+                />
               </section>
             )}
             <aside className={s.side} id="atlas-summary" hidden={large}>
@@ -336,12 +333,12 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
                   mode={mode}
                   start={start}
                   end={wave}
-                  selection={selected}
+                  selection={active ?? null}
                   scope={scope}
                   clear={() => pick(null)}
                   metric={metric}
                   options={options}
-                  choose={setMetric}
+                  choose={onMap}
                   series={series}
                   cut={setWave}
                 />
@@ -361,8 +358,8 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
                     wave={wave}
                     setWave={setWave}
                     series={series}
-                    changeMetric={cross ? setY : setMetric}
-                    color={themes[index][2]}
+                    changeMetric={cross ? changeY : onMap}
+                    color={theme.tone}
                     open={open}
                     bank={bank}
                     site={!!row}
@@ -393,6 +390,7 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
               Ver comedores en tabla
             </button>
           )}
+          <PoweredBy />
         </footer>
       </main>
       {overlay === "view" && (
@@ -422,7 +420,7 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
             view={view}
             metric={metric}
             rows={row && view === "publico" ? [row] : rows}
-            pick={select}
+            pick={selectFromTable}
             locality={!!locality}
             reset={() => {
               pick(null);
@@ -446,6 +444,7 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
               setCut(i);
               setLocality(place);
               pick(null);
+              setFilter(undefined);
               setMetric(metric);
               expand(false);
               location.hash = path(view, "historia");
@@ -480,7 +479,7 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
             history={composite ? frame : undefined}
             rows={composite ? frame.items.map((item) => item.row) : rows}
             columns={cross ? [y, x] : [metric]}
-            pick={select}
+            pick={selectFromTable}
           />
         </Dialog>
       )}

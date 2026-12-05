@@ -12,6 +12,7 @@ const root = realpathSync(fileURLToPath(new URL("../", import.meta.url)));
 const build = join(root, ".osan-web");
 const output = join(build, "out");
 const sources = [
+  "AtlasLayers.tsx", "atlasLayers.module.css", "AtlasCategories.tsx", "atlasCategories.module.css", "categoryFilter.ts",
   "AtlasTimeline.tsx", "atlasTime.ts", "AtlasAudience.tsx", "atlasTime.module.css", "atlasMeasurements.ts",
   "AtlasModel.tsx", "atlasModel.module.css", "atlasPredict.ts", "atlasBooster.json", "atlasCross.module.css", "crossData.ts",
   "Atlas.tsx", "AtlasPanels.tsx", "AtlasDetails.tsx", "AtlasCross.tsx", "AtlasMap.tsx", "AtlasChildren.tsx",
@@ -24,6 +25,7 @@ const sources = [
 ];
 
 const assets = new Map([
+  ["osan.svg","94e1333684df30d37c019819ed3b054bd35a4a22ac6c6660de08529f53ffaf0f"],
   ["sierras.webp","1bbe0f172b0d61a0bdb084501af8f6b53b1089e7203812e07682834aff82ddd6"],
   ["banco.png","070d76c94bb36bb889c389d648b709336956d4dab5b2f26f33d8e962538065e8"],
   ["innova.png","ebe131995d62ff0f44fa19daa8eeae0a4a01a0fa34125dec5eff85ab79655fa1"],

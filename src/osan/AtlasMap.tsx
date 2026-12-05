@@ -10,6 +10,7 @@ import css from "./atlasMap.module.css";
 type Leaflet = typeof import("leaflet");
 type Props = {
   points: readonly AtlasPoint[];
+  extent: readonly AtlasPoint[];
   colors?: readonly string[];
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -23,7 +24,7 @@ function fit({ L, map }: Engine, points: readonly AtlasPoint[]) {
   const wide = map.getSize().x > 750;
   map.fitBounds(L.latLngBounds(points.map((p) => L.latLng(p.lat, p.lng))), {
     paddingTopLeft: [wide ? 84 : 28, 64],
-    paddingBottomRight: [69, window.innerWidth > 900 ? 100 : 55],
+    paddingBottomRight: [69, 54],
     maxZoom: 15,
     animate: false,
   });
@@ -90,7 +91,7 @@ function BasePicker({ base, onChange }: { base: MapProvider; onChange: (b: MapPr
   );
 }
 
-export function AtlasMap({ points, colors, selectedId, onSelect }: Props) {
+export function AtlasMap({ points, extent, colors, selectedId, onSelect }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<Engine>();
   const [failed, setFailed] = useState(false);
@@ -144,11 +145,11 @@ export function AtlasMap({ points, colors, selectedId, onSelect }: Props) {
   useEffect(() => {
     if (!engine) return;
     const { map, L } = engine;
-    const geometry = points
+    const geometry = extent
       .map((p) => `${p.id},${p.lat},${p.lng}`)
       .sort()
       .join("|");
-    if (prior.current.geometry !== geometry) fit(engine, points);
+    if (prior.current.geometry !== geometry) fit(engine, extent);
     const project = (p: AtlasPoint) => map.project([p.lat, p.lng]);
     const groups = () =>
       grouped
@@ -232,10 +233,10 @@ export function AtlasMap({ points, colors, selectedId, onSelect }: Props) {
     map.on("moveend", focusVisible);
     const observer = new ResizeObserver(() => {
       const bounds = map.getBounds();
-      const wasOverview = points.length > 1 && points.every((p) => bounds.contains(p));
+      const wasOverview = extent.length > 1 && extent.every((p) => bounds.contains(p));
       const oldSize = map.getSize();
       map.invalidateSize();
-      if (!oldSize.equals(map.getSize()) && wasOverview) fit(engine, points);
+      if (!oldSize.equals(map.getSize()) && wasOverview) fit(engine, extent);
     });
     observer.observe(map.getContainer());
     return () => {
@@ -244,7 +245,7 @@ export function AtlasMap({ points, colors, selectedId, onSelect }: Props) {
       map.off("moveend", focusVisible);
       layer.remove();
     };
-  }, [engine, points, colors, selectedId, onSelect, grouped]);
+  }, [engine, extent, points, colors, selectedId, onSelect, grouped]);
 
   useEffect(() => {
     if (!engine || !base.url) return;

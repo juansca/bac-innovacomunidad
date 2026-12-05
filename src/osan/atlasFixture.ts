@@ -8,6 +8,9 @@ export type HouseholdResponse = {
   water: boolean | null;
   transfer: boolean | null;
   assistance: boolean | null;
+  reducedPortion: boolean | null;
+  skippedMeal: boolean | null;
+  foodRestriction: boolean | null;
 };
 type Context = {
   ndvi: number | null;
@@ -107,14 +110,23 @@ export function generateGroup(location: AtlasLocation): SyntheticGroup {
     const stability = random() - 0.5;
     const crowding = random() < 0.22 + shift * 0.28;
     const water = random() < 0.13 + shift * 0.21;
+    // Separate random stream preserves the original 23 metrics and trained model.
+    const access = generator(3_200_000 + Number(sequence) * 100 + h);
+    const latent = 0.65 * shift + 0.35 * stability;
     const responses = atlasWaves.map((): HouseholdResponse => {
       const missing = random() < 0.12;
+      const reducedPortion = missing || access() < 0.04 ? null : access() < 0.27 + 0.42 * latent;
+      const skippedMeal = missing || access() < 0.04 ? null : access() < 0.15 + 0.26 * latent;
       return {
         income: response(0.46 + shift * 0.48 + stability * 0.4, missing),
         crowding: missing || random() < 0.04 ? null : crowding,
         water: missing || random() < 0.04 ? null : water,
         transfer: response(0.6 + shift * 0.38, missing),
         assistance: response(0.42 + shift * 0.42, missing),
+        reducedPortion,
+        skippedMeal,
+        // Use complete pairs even when the single available response is positive.
+        foodRestriction: reducedPortion === null || skippedMeal === null ? null : reducedPortion || skippedMeal,
       };
     });
     const members = Array.from({ length: 1 + Math.floor(random() * 3) }, (_, child) => {

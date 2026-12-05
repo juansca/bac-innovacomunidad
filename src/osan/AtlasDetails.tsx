@@ -197,6 +197,12 @@ export function Method() {
       </p>
       <h3>Cómo leer el atlas</h3>
       <p>
+        Desde cada dimensión del mapa elegí el indicador. Tocá los rangos de la leyenda para ocultarlos o
+        activarlos. Con «Solo» aislás un rango. El filtro de colores cambia los puntos y los anillos del mapa. Los
+        totales, la tabla de comedores y el CSV mantienen la selección de localidad y edad. Elegir un comedor de la
+        tabla vuelve a activar su color.
+      </p>
+      <p>
         Los círculos numerados agrupan comedores cercanos. Cada color del anillo corresponde a una fracción de esos
         comedores. Acercá el mapa para separarlos. Las escalas son fijas por indicador y usan el valor anterior al
         redondeo.
@@ -215,6 +221,12 @@ export function Method() {
         variable. El filtro de edad se aplica de nuevo en cada corte.
       </p>
       <h3>Resultados y variables de contexto</h3>
+      <p>
+        Inseguridad alimentaria muestra dos señales simuladas por hogar en los últimos 30 días. El indicador
+        combinado cuenta una vez a cada hogar que respondió ambas preguntas y declaró al menos una restricción por
+        falta de recursos. No es una escala validada ni una predicción individual. El modelo XGBoost sigue limitado
+        al resultado nutricional.
+      </p>
       <p>
         Peso, talla e IMC se generan con curvas ficticias por edad en meses y sexo. La categoría nutricional
         interviene en el peso y el IMC. Los desvíos se expresan en las unidades originales. No equivalen a

@@ -29,6 +29,7 @@ export const atlasDimensions = [
   "Ambiente",
   "Políticas públicas",
   "Entorno alimentario",
+  "Inseguridad alimentaria",
 ];
 
 export type AtlasMetric = {
@@ -44,8 +45,9 @@ export type AtlasMetric = {
   breaks: [number, number, number];
 };
 
-const [nutrition, social, environment, policy, food] = atlasDimensions;
+const [nutrition, social, environment, policy, food, insecurity] = atlasDimensions;
 const ageNote = "Diferencia frente a una curva ficticia por edad en meses y sexo.";
+const accessNote = "Por falta de recursos en los últimos 30 días. Señal simulada sin validación.";
 
 // Map cut points describe the simulation. They are not clinical thresholds.
 export const atlasMetrics: AtlasMetric[] = [
@@ -322,6 +324,45 @@ export const atlasMetrics: AtlasMetric[] = [
     decimals: 1,
     breaks: [1, 3, 5],
     description: "Promedio de días semanales con verduras en el menú entre los comedores con dato en el mes.",
+  },
+  {
+    id: "foodRestriction",
+    favorable: "lower",
+    dimension: insecurity,
+    label: "Porción reducida u omisión",
+    base: "hogares",
+    unit: "%",
+    decimals: 1,
+    breaks: [20, 35, 50],
+    note: accessNote + " Requiere ambas respuestas.",
+    description:
+      "Hogares donde alguien redujo una porción u omitió una comida por falta de recursos en los últimos 30 días. La base incluye sólo hogares con ambas respuestas. Cada hogar cuenta una vez. Es una señal ficticia sin validación. No estima la probabilidad ni la prevalencia de inseguridad alimentaria.",
+  },
+  {
+    id: "reducedPortion",
+    favorable: "lower",
+    dimension: insecurity,
+    label: "Porciones reducidas",
+    base: "hogares",
+    unit: "%",
+    decimals: 1,
+    breaks: [15, 25, 35],
+    note: accessNote,
+    description:
+      "Porcentaje de hogares con respuesta en los que alguien redujo el tamaño de una porción al menos una vez en los últimos 30 días por falta de recursos para comprar alimentos.",
+  },
+  {
+    id: "skippedMeal",
+    favorable: "lower",
+    dimension: insecurity,
+    label: "Comidas omitidas",
+    base: "hogares",
+    unit: "%",
+    decimals: 1,
+    breaks: [5, 15, 25],
+    note: accessNote,
+    description:
+      "Porcentaje de hogares con respuesta en los que alguien omitió una comida al menos una vez en los últimos 30 días por falta de recursos para comprar alimentos.",
   },
 ];
 

@@ -45,11 +45,19 @@ Una opción en AWS sería ejecutar los adaptadores en un servicio privado, usar 
 
 Antes de habilitar datos reales se necesitan acuerdos de uso y resguardo específicos para infancias, controles de acceso en el servidor, trazabilidad, cifrado y plazos de conservación. La vista interna exigiría usuarios con permisos. Para el público, preparar agregados protegidos y evaluar la posibilidad de identificar personas al combinar filtros, mapas y sucesivos cortes. Mantener la demo aislada tanto del CRM como del circuito privado.
 
+## Señales simuladas de inseguridad alimentaria
+
+El atlas genera dos respuestas ficticias por hogar y corte. Indican si algún integrante redujo el tamaño de una porción o si omitió una comida por falta de recursos durante los últimos 30 días. Cada pregunta se calcula sobre los hogares que respondieron. El indicador conjunto cuenta los hogares con al menos una respuesta afirmativa entre los que respondieron ambas. Si falta cualquiera de las respuestas, ese hogar queda fuera del cálculo conjunto y figura entre los faltantes.
+
+El filtro de edad selecciona hogares con al menos un niño de ese grupo. Las restricciones pueden haber afectado a otro integrante. En cada corte se cuenta una vez a cada hogar. El acumulado combina respuestas de varias fechas y puede incluir varias veces al mismo hogar. El generador introduce variación compartida por hogar y comedor. Las asociaciones y los rangos de colores son ilustrativos. No se aplicó una escala validada ni se estimó prevalencia o probabilidad de inseguridad alimentaria. Estos indicadores no intervienen en el modelo predictivo actual.
+
 ## Próxima iteración
 
 ### Encuesta de inseguridad alimentaria y condiciones socioeconómicas
 
 Pendiente de evaluación. No se incorporaron respuestas. Primero, solicitar el instrumento y un diccionario sin registros personales. Comparar versión, texto de pregunta, escala, código, período de recuerdo, saltos, denominador y unidad de observación. Mapear equivalencias exactas y conservar por separado los ítems similares que midan otra cosa. Validar cualquier puntaje con las reglas del instrumento correspondiente.
+
+Preparar el ingreso desde KoBo en una base privada independiente, con claves propias, permisos en el servidor y registro de cambios. Excluir de la demo, del repositorio y de los archivos de publicación tanto las credenciales como las respuestas reales. No vincular registros con los identificadores ficticios del atlas.
 
 Probar el adaptador con filas ficticias y un informe de conversión, duplicados, faltantes y rechazos. Antes de recibir registros, verificar finalidad, autorización, resguardo y criterios de enlace. No atribuir respuestas de adultos a niños ni vincular hogares por proximidad geográfica. Si falta una clave autorizada, analizar las fuentes por separado.
 

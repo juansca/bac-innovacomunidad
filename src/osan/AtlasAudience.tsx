@@ -49,15 +49,25 @@ export function route(hash: string) {
   return { view, area };
 }
 
+export function OsanMark() {
+  return <Image unoptimized src="/osan.svg" alt="" width={50} height={50} />;
+}
+export function PoweredBy() {
+  return (
+    <a className={s.powered} href="https://innovacomunidad.com/" target="_blank" rel="noreferrer">
+      Powered by <strong>InnovaComunidad</strong>
+    </a>
+  );
+}
 export function Partners() {
   return (
     <div className={s.partners}>
+      <span>Un proyecto de</span>
       <a href="https://bancodealimentoscba.org.ar/" target="_blank" rel="noreferrer">
-        Un proyecto del
         <Image unoptimized src="/banco.png" width={108} height={28} alt="Banco de Alimentos Córdoba" />
       </a>
+      <b>e</b>
       <a href="https://innovacomunidad.com/" target="_blank" rel="noreferrer">
-        Powered by
         <span>
           <Image unoptimized src="/innova.png" width={20} height={20} alt="" />
           <Image unoptimized src="/innova-name.png" width={119} height={12} alt="InnovaComunidad" />

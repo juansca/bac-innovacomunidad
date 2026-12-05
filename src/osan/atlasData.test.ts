@@ -93,4 +93,27 @@ describe("synthetic territorial scenario", () => {
     expect(formatMetric(atlasMetrics[0], value)).toBe("Sin dato");
     expect(formatMetric(atlasMetrics[0], 0)).toBe("0,0 %");
   });
+
+  it("requires complete food-access responses and counts each eligible household once per cut", () => {
+    const cases = new Set<string>();
+    for (const wave of atlasWaves.keys()) {
+      for (const age of ["", ...atlasAges]) {
+        for (const site of atlasRows(wave, { age }).slice(0, 8)) {
+          const children = atlasChildren(site.id, wave, age);
+          const homes = [...new Map(children.map((child) => [child.householdId, child.household])).values()];
+          for (const home of homes) {
+            const pair = [home.reducedPortion, home.skippedMeal];
+            cases.add(pair.map(String).join(","));
+            expect(home.foodRestriction).toBe(pair.includes(null) ? null : pair.includes(true));
+          }
+          for (const id of ["reducedPortion", "skippedMeal", "foodRestriction"] as const) {
+            const n = homes.filter((h) => h[id] !== null).length;
+            const sum = homes.filter((h) => h[id]).length;
+            expect(site.metrics[id]).toEqual({ total: homes.length, n, sum, value: n ? (100 * sum) / n : null });
+          }
+        }
+      }
+    }
+    expect(cases.size).toBe(9);
+  });
 });

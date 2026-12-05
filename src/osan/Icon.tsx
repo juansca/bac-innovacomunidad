@@ -1,4 +1,5 @@
 const paths = {
+  bowl: "M2 12h20a10 10 0 0 1-20 0ZM9 21h6M12 11V8M12 8Q5 9 5 3q6 0 7 5ZM12 7q0-6 8-6-1 7-8 6Z",
   play: "M7 4v16l13-8z",
   pause: "M7 5v14M17 5v14",
   model: "M10 3h4v4h-4zM12 7v4M5 16v-5h14v5M3 16h4v4H3zM17 16h4v4h-4z",
