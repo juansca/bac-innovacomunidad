@@ -9,11 +9,23 @@ import css from "./atlasMap.module.css";
 
 type Leaflet = typeof import("leaflet");
 type Props = {
+  regional?: RegionMap;
   points: readonly AtlasPoint[];
   extent: readonly AtlasPoint[];
   colors?: readonly string[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+};
+export type RegionMap = {
+  geometry: import("geojson").FeatureCollection<
+    import("geojson").Polygon | import("geojson").MultiPolygon,
+    { area: string; label: string; id: string }
+  >;
+  zones: Record<
+    string,
+    { color: string; title: string; value: string; visible: boolean; anchor: [number, number] }
+  >;
+  connected: boolean;
 };
 type Engine = { L: Leaflet; map: LeafletMap };
 const MIN = 8;
@@ -30,7 +42,15 @@ function fit({ L, map }: Engine, points: readonly AtlasPoint[]) {
   });
 }
 
-function BasePicker({ base, onChange }: { base: MapProvider; onChange: (b: MapProvider) => void }) {
+function BasePicker({
+  base,
+  onChange,
+  areas,
+}: {
+  areas?: boolean;
+  base: MapProvider;
+  onChange: (b: MapProvider) => void;
+}) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const close = (e: Event) => {
@@ -79,23 +99,31 @@ function BasePicker({ base, onChange }: { base: MapProvider; onChange: (b: MapPr
               <span className={css.swatch} data-theme={p.id} aria-hidden="true" />
               <span>
                 <strong>{p.title}</strong>
-                <small>{p.note}</small>
+                <small>{areas && !p.url ? "Límites de referencia" : p.note}</small>
               </span>
               {p === base && <Icon name="check" size={17} />}
             </button>
           ))}
         </div>
-        <p>Las bases son reales. Los puntos y los indicadores, incluidos los ambientales, son simulados.</p>
+        <p>
+          {areas
+            ? "Las bases externas muestran cartografía de referencia. No son mediciones ambientales."
+            : "Las bases son reales. Los puntos y los indicadores, incluidos los ambientales, son simulados."}
+        </p>
       </div>
     </details>
   );
 }
 
-export function AtlasMap({ points, extent, colors, selectedId, onSelect }: Props) {
+export function AtlasMap({ points, extent, colors, selectedId, onSelect, regional }: Props) {
+  const province = !!regional;
+  const min = province ? 4 : MIN;
+  const max = province ? 12 : MAX;
+  const areaBounds = useRef<import("leaflet").LatLngBounds | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<Engine>();
   const [failed, setFailed] = useState(false);
-  const [base, setBase] = useState(mapProviders[0]);
+  const [base, setBase] = useState(province ? mapProviders[3] : mapProviders[0]);
   const [grouped, setGrouped] = useState(true);
   const [errorBase, setErrorBase] = useState<string>();
   const [zoom, setZoom] = useState(MIN);
@@ -110,8 +138,8 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect }: Props
       .then((L) => {
         if (cancelled || !ref.current) return;
         const map = L.map(ref.current, {
-          minZoom: MIN,
-          maxZoom: MAX,
+          minZoom: min,
+          maxZoom: max,
           zoomSnap: 0.25,
           zoomControl: false,
           attributionControl: false,
@@ -140,10 +168,70 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect }: Props
       cancelled = true;
       release?.();
     };
-  }, []);
+  }, [min, max]);
 
   useEffect(() => {
-    if (!engine) return;
+    if (!engine || !regional) return;
+    const { L, map } = engine;
+    const layer = L.featureGroup().addTo(map);
+    const outline = L.geoJSON(regional.geometry, {
+      style: (f) => {
+        const a = f!.properties.area;
+        const zone = regional.zones[a];
+        const focused = a === selectedId;
+        return {
+          weight: focused ? 1.8 : 0.9,
+          color: focused ? "#163747" : "#426573",
+          fillColor: zone.visible ? zone.color : "#dce4ea",
+          fillOpacity: zone.visible ? (base.url ? 0.33 : 0.53) : 0.2,
+        };
+      },
+      onEachFeature: ({ properties: p }, poly) => {
+        const zone = regional.zones[p.area];
+        const label = document.createElement("span");
+        label.textContent = p.label + " · Área " + zone.title + (zone.visible ? " · " + zone.value : " · Oculta");
+        poly.bindTooltip(label, { sticky: true });
+        if (zone.visible) poly.on("click", () => onSelect(p.area));
+      },
+    }).addTo(layer);
+    const bounds = outline.getBounds();
+    function overview() {
+      map.fitBounds(bounds, { padding: [22, 20], animate: false });
+    }
+    if (!areaBounds.current || !areaBounds.current.equals(bounds)) overview();
+    areaBounds.current = bounds;
+    for (const [id, z] of Object.entries(regional.zones)) {
+      if (!z.visible) continue;
+      const face = document.createElement("div");
+      face.className = css.regionValue;
+      face.dataset.active = String(id === selectedId);
+      face.style.setProperty("--category", z.color);
+      face.textContent = z.value;
+      L.marker(z.anchor, {
+        title: z.title + " · " + z.value,
+        alt: z.title + " · " + z.value,
+        icon: L.divIcon({ className: css.regionPin, html: face, iconSize: [32, 30], iconAnchor: [16, 15] }),
+      })
+        .addTo(layer)
+        .on("click", () => onSelect(id))
+        .getElement()
+        ?.setAttribute("aria-label", z.title + " · " + z.value);
+    }
+    const observer = new ResizeObserver(() => {
+      const whole = map.getBounds().contains(bounds);
+      const size = map.getSize();
+      map.invalidateSize();
+      if (whole && !map.getSize().equals(size)) overview();
+    });
+    observer.observe(map.getContainer());
+    return () => {
+      observer.disconnect();
+      layer.remove();
+    };
+  }, [engine, regional, base, selectedId, onSelect]);
+
+  useEffect(() => {
+    if (!engine || province) return;
     const { map, L } = engine;
     const geometry = extent
       .map((p) => `${p.id},${p.lat},${p.lng}`)
@@ -245,7 +333,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect }: Props
       map.off("moveend", focusVisible);
       layer.remove();
     };
-  }, [engine, extent, points, colors, selectedId, onSelect, grouped]);
+  }, [province, engine, extent, points, colors, selectedId, onSelect, grouped]);
 
   useEffect(() => {
     if (!engine || !base.url) return;
@@ -273,7 +361,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect }: Props
       <div
         ref={ref}
         className={css.canvas}
-        aria-label="Mapa de comedores simulados"
+        aria-label={province ? "Mapa de entrevistas por área" : "Mapa de comedores simulados"}
         role="region"
         onFocus={() => engine?.map.scrollWheelZoom.enable()}
         onBlur={() => engine?.map.scrollWheelZoom.disable()}
@@ -284,27 +372,29 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect }: Props
         </span>
       )}
       <div className={css.layers}>
-        <BasePicker base={base} onChange={setBase} />
-        <button
-          type="button"
-          className={css.switch}
-          aria-label="Agrupar puntos"
-          aria-pressed={grouped}
-          title="Agrupar comedores cercanos · Al desactivar, algunos puntos pueden superponerse"
-          onClick={() => {
-            setGrouped(!grouped);
-            setChoices([]);
-          }}
-        >
-          <i aria-hidden="true" />
-          Agrupar
-        </button>
+        {(!regional || regional.connected) && <BasePicker areas={province} base={base} onChange={setBase} />}
+        {!regional && (
+          <button
+            type="button"
+            className={css.switch}
+            aria-label="Agrupar puntos"
+            aria-pressed={grouped}
+            title="Agrupar comedores cercanos · Al desactivar, algunos puntos pueden superponerse"
+            onClick={() => {
+              setGrouped(!grouped);
+              setChoices([]);
+            }}
+          >
+            <i aria-hidden="true" />
+            Agrupar
+          </button>
+        )}
       </div>
       <div className={css.tools}>
         <button
           type="button"
           aria-label="Acercar mapa"
-          disabled={!engine || zoom >= MAX}
+          disabled={!engine || zoom >= max}
           onClick={() => engine?.map.zoomIn()}
         >
           <Icon name="plus" />
@@ -312,17 +402,22 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect }: Props
         <button
           type="button"
           aria-label="Alejar mapa"
-          disabled={!engine || zoom <= MIN}
+          disabled={!engine || zoom <= min}
           onClick={() => engine?.map.zoomOut()}
         >
           <Icon name="minus" />
         </button>
         <button
           type="button"
-          title="Encuadrar comedores"
-          aria-label="Encuadrar comedores"
-          disabled={!engine || !points.length}
-          onClick={() => engine && fit(engine, points)}
+          title={province ? "Ver provincia" : "Encuadrar comedores"}
+          aria-label={province ? "Ver provincia" : "Encuadrar comedores"}
+          disabled={!engine || (!province && !points.length)}
+          onClick={() =>
+            engine &&
+            (province && areaBounds.current
+              ? engine.map.fitBounds(areaBounds.current, { padding: [22, 20], animate: false })
+              : fit(engine, points))
+          }
         >
           <Icon name="target" />
         </button>
@@ -348,7 +443,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect }: Props
       )}
       <div className={css.credits}>
         {errorBase === base.id && <div role="status">La base no cargó por completo. Probá otra.</div>}
-        <b>Puntos simulados</b>
+        <b>{province ? "Áreas agrupadas · Georef / IGN" : "Puntos simulados"}</b>
         {!grouped && " · Pueden superponerse"}
         {zoom > base.maxNativeZoom && " · Base ampliada"}
         {base.credits.map((c) => (

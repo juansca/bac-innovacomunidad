@@ -386,3 +386,34 @@
     max-height: min(270px, 48vh);
   }
 }
+.regionPin {
+  display: grid;
+  place-content: center;
+}
+.regionValue {
+  white-space: nowrap;
+  padding: 5px 9px;
+  border: 2px solid var(--category);
+  box-shadow: 0 3px 10px #10314a38;
+  border-radius: 15px;
+  background: #fff;
+  color: #123744;
+  font:
+    700 15px/1 var(--font-fuente),
+    sans-serif;
+  cursor: pointer;
+}
+.regionValue[data-active="true"] {
+  background: #113748;
+  color: white;
+  outline: 2px solid white;
+}
+.canvas :global(.leaflet-overlay-pane) > svg {
+  position: absolute;
+  max-width: none !important;
+  max-height: none !important;
+}
+.canvas :global(.leaflet-interactive) {
+  pointer-events: auto;
+  cursor: pointer;
+}

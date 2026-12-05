@@ -3,7 +3,7 @@ import { atlasDimensions, atlasMetrics, type AtlasMetric } from "./atlasSchema";
 import { Icon, type SymbolName } from "./Icon";
 import s from "./atlasLayers.module.css";
 
-type Theme = { label: string; icon: SymbolName; tone: string; dimension: string };
+export type Theme = { label: string; icon: SymbolName; tone: string; dimension: string };
 export const themes: Theme[] = [
   { label: "Nutrición", icon: "measure", tone: "#087564", dimension: atlasDimensions[0] },
   { label: "Inseguridad alimentaria", icon: "bowl", tone: "#a13654", dimension: atlasDimensions[5] },
@@ -14,6 +14,20 @@ export const themes: Theme[] = [
 ];
 
 export function AtlasLayers({ metric, change }: { metric: AtlasMetric; change: (metric: AtlasMetric) => void }) {
+  return <LayerPicker metric={metric} change={change} themes={themes} atlasMetrics={atlasMetrics} />;
+}
+
+export function LayerPicker<T extends { id: string; dimension: string; label: string; description?: string }>({
+  metric,
+  change,
+  themes,
+  atlasMetrics,
+}: {
+  metric: T;
+  change: (metric: T) => void;
+  themes: Theme[];
+  atlasMetrics: readonly T[];
+}) {
   const [menu, setMenu] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
