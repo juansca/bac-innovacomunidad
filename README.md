@@ -50,13 +50,39 @@ La variable `OSAN_DEMO_TEST=1` selecciona una base independiente al iniciar Next
 
 #### Bases reales del estudio (rama `observatorio-bases`)
 
-`/observatorio/bases` funciona solo en el servicio local (`OSAN_LOCAL_DEMO=1`, `127.0.0.1`). Todavía no hay login: no publicar esta pantalla ni sus datos hasta contar con identidad y permisos en servidor.
+`/observatorio/bases` pide iniciar sesión. Los datos están cifrados en Postgres (Supabase) y solo los lee el servidor. La demo ficticia del Observatorio (`/api/osan`) sigue siendo solo local.
 
-- Se sube un CSV (coma o punto y coma) con columnas de latitud y longitud. El archivo original no se guarda.
-- Al ingresar se descartan identificadores (correo, dirección, fecha de nacimiento, metadatos de KoBo) y texto libre, se mezclan las filas y cada vivienda se desplaza entre 200 y 300 m. Solo queda esa copia en `.osan-data/bases.sqlite`, fuera de Git.
+**Acceso**
+
+- **Por invitación.** No hay registro. Un admin carga el correo en «Dar acceso» y recibe un enlace de un solo uso, que entrega por un canal privado. Con ese enlace la persona elige su contraseña. El enlace vence según la configuración de Supabase (una hora por defecto).
+- **Segundo factor obligatorio.** En el primer ingreso la página muestra un código QR. Se escanea con una app de autenticación (Google Authenticator, Authy, 1Password u otra) y se ingresan los 6 dígitos. Desde entonces cada ingreso pide contraseña y código. El servidor no entrega datos a una sesión sin segundo factor.
+- **Celular perdido o contraseña olvidada.** Lo resuelve un admin: vuelve a cargar el correo en «Dar acceso». El enlace nuevo borra el segundo factor anterior y la persona elige contraseña y enrola otra vez. Si el único admin pierde el acceso, repetir el comando de puesta en marcha con su correo.
+- **Roles.** `lector` solo consulta. `admin` además sube y quita bases, da y quita accesos y lee el registro. «Quitar acceso» borra la cuenta y corta la sesión en el momento. Un admin no puede quitarse a sí mismo.
+- **Sesiones cortas.** La sesión termina 8 horas después del ingreso (`SESSION_HOURS` en `src/osan/access.ts`).
+- **Comprobación en el servidor.** Sesión, segundo factor y rol se verifican en cada pedido (`guarded` en `src/osan/access.ts`). Sin sesión o sin segundo factor la API responde 401. Un lector que intenta subir, quitar o dar acceso recibe 403. El navegador nunca habla con Supabase y las cookies de sesión no son legibles desde JavaScript.
+- **Registro de accesos.** La tabla `osan_audit` guarda quién y cuándo ingresó, consultó una variable o una ficha, subió o quitó una base y dio o quitó un acceso. Anota la posición de la variable o del registro, nunca etiquetas ni valores. Solo se agregan filas y solo un admin puede leerlas, desde «Registro de accesos».
+
+**Datos**
+
+- Se sube un CSV (coma o punto y coma, hasta 4 MB) con columnas de latitud y longitud. El archivo original no se guarda.
+- Al ingresar se descartan identificadores (correo, dirección, fecha de nacimiento, metadatos de KoBo) y texto libre, se mezclan las filas y cada vivienda se desplaza entre 200 y 300 m. Solo queda esa copia.
+- **Cifrado antes de guardar.** Las coordenadas y los valores de cada registro, y las etiquetas de las variables, se cifran en el servidor con AES-256-GCM y un IV aleatorio por fila. Postgres solo recibe texto cifrado. Quedan en claro el nombre de la base, las cantidades, las fechas y el registro de accesos. El descifrado ocurre en memoria, después de verificar sesión y rol.
+- **La clave no está en Supabase ni en el repositorio.** Vive en la variable de entorno `OSAN_DATA_KEY` del proyecto de Vercel. **Perder la clave es perder los datos: no hay forma de recuperarlos.** Guardar una copia en un gestor de contraseñas de la organización.
+- **Rotación.** `OSAN_DATA_KEY` admite varias claves separadas por coma, cada una como `versión:clave`. La primera cifra lo nuevo y todas descifran, y cada fila guarda su versión. Para rotar, anteponer una clave nueva (`2:…,1:…`), volver a subir las bases y recién entonces retirar la anterior.
+- **Tablas.** `supabase/osan.sql` crea `osan_bases`, `osan_points`, `osan_members` y `osan_audit` con seguridad por filas activada, sin políticas y sin permisos para los roles `anon` y `authenticated` de la API de Supabase. La conexión a Postgres verifica el certificado del servidor contra la CA de Supabase (`supabase/connection.mjs`).
 - Las variables se agrupan por dimensión según palabras clave del encabezado (`dimensions` en `src/osan/bases.ts`), incluida Teledetección para futuras columnas satelitales.
-- No hay exportación. La API entrega una variable por consulta o la ficha de un registro. Una persona con acceso al equipo igual puede leer la base local.
+- No hay exportación. La API entrega una variable por consulta o la ficha de un registro, nunca la tabla completa.
 - La carpeta `databases/` con los archivos originales está ignorada por Git. El repositorio es público.
+
+**Puesta en marcha, una sola vez**
+
+```bash
+printf '1:%s' "$(openssl rand -base64 32)" | vercel env add OSAN_DATA_KEY production   # repetir para preview y development, con el mismo valor
+vercel env pull .env.local
+node --env-file=.env.local scripts/osan-admin.mjs persona@ejemplo.org https://sitio
+```
+
+El último comando crea las tablas y muestra el enlace del primer admin. `vercel env pull` reemplaza `.env.local`: la clave debe estar cargada en Vercel antes, igual en todos los entornos, porque comparten la misma base. En Supabase conviene además desactivar el registro público (Authentication → Sign In / Providers → «Allow new users to sign up»). Aunque quede activo, una cuenta sin fila en `osan_members` no accede a nada. Los tests usan Postgres en memoria (PGlite) y no tocan Supabase.
 
 ### Plataforma de gestión
 

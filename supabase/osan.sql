@@ -1,0 +1,32 @@
+-- Study bases. Only the server reads these tables, through its own Postgres connection.
+-- Row level security is on with no policies, so the Supabase API roles cannot see them.
+-- Variables and points are AES-256-GCM ciphertext. The key lives in the app's
+-- environment (OSAN_DATA_KEY), never here; `key` names the key version of each row.
+create table if not exists osan_bases (
+  id int generated always as identity primary key,
+  name text not null, at timestamptz not null default now(), total int not null,
+  key text not null, variables text not null
+);
+create table if not exists osan_points (
+  base int not null references osan_bases(id) on delete cascade, n int not null,
+  key text not null, data text not null, primary key (base, n)
+);
+create table if not exists osan_members (
+  user_id uuid primary key, email text not null, role text not null check (role in ('admin', 'lector')),
+  at timestamptz not null default now()
+);
+-- Access log: sign-ins, each variable or record consulted, uploads, removals and access
+-- given. Rows are only ever added, and never hold study values.
+create table if not exists osan_audit (
+  id int generated always as identity primary key, at timestamptz not null default now(),
+  user_id uuid not null, email text not null, action text not null, base int, detail text not null default ''
+);
+alter table osan_bases enable row level security;
+alter table osan_points enable row level security;
+alter table osan_members enable row level security;
+alter table osan_audit enable row level security;
+do $$ begin
+  if exists (select from pg_roles where rolname = 'anon') then
+    revoke all on osan_bases, osan_points, osan_members, osan_audit from anon, authenticated;
+  end if;
+end $$;

@@ -1,11 +1,10 @@
-import { randomInt } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { createCipheriv, createDecipheriv, randomBytes, randomInt } from "node:crypto";
 import { InputError } from "./commands";
 
-// Private study files, local only. The uploaded file is never stored: identifiers and
+// Private study files. The uploaded file is never stored: identifiers and
 // free text are dropped, rows are shuffled and every home is displaced before saving.
+// Tables live in Postgres (supabase/osan.sql) and are read only by the server, which
+// encrypts variables and points before writing them.
 
 export type Variable = { id: number; label: string; dimension: string; kind: "number" | "category" };
 type Value = string | number | null;
@@ -116,80 +115,136 @@ export function prepare(text: string) {
   };
 }
 
-export function openBases(path?: string) {
-  if (!path) {
-    const dir = join(process.cwd(), ".osan-data");
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    path = join(dir, "bases.sqlite");
-  }
-  const db = new DatabaseSync(path);
-  db.exec(`
-    PRAGMA foreign_keys = ON;
-    CREATE TABLE IF NOT EXISTS bases (
-      id INTEGER PRIMARY KEY, name TEXT NOT NULL, at TEXT NOT NULL, total INTEGER NOT NULL, variables TEXT NOT NULL
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS points (
-      base INTEGER NOT NULL REFERENCES bases(id) ON DELETE CASCADE, n INTEGER NOT NULL,
-      lat REAL NOT NULL, lng REAL NOT NULL, vals TEXT NOT NULL, PRIMARY KEY (base, n)
-    ) STRICT;
-  `);
-  return db;
+// pg's Pool in the app, PGlite in tests.
+export type Db = { query(text: string, params?: unknown[]): Promise<{ rows: Record<string, unknown>[] }> };
+export type Role = "admin" | "lector";
+// `mfa` is true once the session passed the second factor.
+export type Member = { id: string; email: string; role: Role; mfa: boolean };
+
+// Readers consult. Only admins upload, remove and give access. Data needs the second
+// factor; "sesion" is for the steps that enrol or verify it.
+export const refusal = (who: Member | null, need: Role | "sesion") =>
+  !who ? 401 : need === "sesion" ? 0 : !who.mfa ? 401 : need === "admin" && who.role !== "admin" ? 403 : 0;
+
+// OSAN_DATA_KEY holds "version:base64" entries separated by commas, each a 32-byte key.
+// The first one writes and all of them read, so a key can be rotated.
+function keys() {
+  const all = (process.env.OSAN_DATA_KEY ?? "").split(",").map((entry) => {
+    const [id, key] = entry.trim().split(":");
+    return { id, key: Buffer.from(key ?? "", "base64") };
+  });
+  if (all.some((k) => !k.id || k.key.length !== 32)) throw Error("OSAN_DATA_KEY falta o no es válida.");
+  return all;
 }
 
-export function ingest(db: DatabaseSync, name: string, text: string) {
+// AES-256-GCM with a fresh IV per value. `bind` ties the text to its place, so a
+// ciphertext moved to another row does not open. Stored as base64 of IV, tag and text.
+function seal(value: unknown, bind: string) {
+  const { id, key } = keys()[0];
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv).setAAD(Buffer.from(bind));
+  const text = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
+  return { key: id, data: Buffer.concat([iv, cipher.getAuthTag(), text]).toString("base64") };
+}
+
+function unseal(id: unknown, data: unknown, bind: string) {
+  const key = keys().find((k) => k.id === id)?.key;
+  if (!key) throw Error(`OSAN_DATA_KEY no incluye la versión ${id}.`);
+  const raw = Buffer.from(String(data), "base64");
+  const decipher = createDecipheriv("aes-256-gcm", key, raw.subarray(0, 12))
+    .setAAD(Buffer.from(bind))
+    .setAuthTag(raw.subarray(12, 28));
+  return JSON.parse(Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString("utf8"));
+}
+
+const LOG = "INSERT INTO osan_audit(user_id, email, action, base, detail)";
+
+export async function record(db: Db, who: Member, action: string, detail = "") {
+  await db.query(`${LOG} VALUES ($1::uuid, $2::text, $3, NULL, $4)`, [who.id, who.email, action, detail]);
+}
+
+// One statement, so the base, its points and the log row are saved together or not at all.
+export async function ingest(db: Db, who: Member, name: string, text: string) {
   const { total, variables, points } = prepare(text);
   const label = name.replace(/\.csv$/i, "").replace(/[^\p{L}\p{N} _.-]/gu, " ").trim().slice(0, 80) || "Base";
-  db.exec("BEGIN");
-  try {
-    const { lastInsertRowid: id } = db
-      .prepare("INSERT INTO bases(name, at, total, variables) VALUES (?,?,?,?)")
-      .run(label, new Date().toISOString(), total, JSON.stringify(variables));
-    const add = db.prepare("INSERT INTO points(base, n, lat, lng, vals) VALUES (?,?,?,?,?)");
-    points.forEach((p, n) => add.run(id, n, p.at[0], p.at[1], JSON.stringify(p.values)));
-    db.exec("COMMIT");
-    return { id: Number(id), name: label, total, located: points.length, variables: variables.length };
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
-  }
+  const sealed = seal(variables, "variables");
+  const { rows } = await db.query(
+    `WITH b AS (
+       INSERT INTO osan_bases(name, total, key, variables) VALUES ($1::text, $2, $3, $4) RETURNING id
+     ), p AS (
+       INSERT INTO osan_points(base, n, key, data)
+       SELECT b.id, t.n, t.key, t.data FROM b, jsonb_to_recordset($5::jsonb) AS t(n int, key text, data text)
+     )
+     ${LOG} SELECT $6::uuid, $7::text, 'subir', b.id, $1::text FROM b RETURNING base AS id`,
+    [
+      label,
+      total,
+      sealed.key,
+      sealed.data,
+      JSON.stringify(points.map((p, n) => ({ n, ...seal({ lat: p.at[0], lng: p.at[1], vals: p.values }, String(n)) }))),
+      who.id,
+      who.email,
+    ],
+  );
+  return { id: rows[0].id as number, name: label, total, located: points.length, variables: variables.length };
 }
 
-export function listBases(db: DatabaseSync) {
-  return db
-    .prepare(
-      "SELECT id, name, at, total, variables, (SELECT count(*) FROM points WHERE base = bases.id) AS located FROM bases ORDER BY id",
-    )
-    .all()
-    .map((b) => ({
-      ...(b as { id: number; name: string; at: string; total: number; located: number }),
-      variables: JSON.parse(b.variables as string) as Variable[],
-    }));
+export async function listBases(db: Db) {
+  const { rows } = await db.query(
+    "SELECT id, name, at, total, key, variables, (SELECT count(*)::int FROM osan_points WHERE base = b.id) AS located FROM osan_bases b ORDER BY id",
+  );
+  return rows.map(({ key, variables, ...b }) => ({
+    ...(b as { id: number; name: string; at: Date; total: number; located: number }),
+    variables: unseal(key, variables, "variables") as Variable[],
+  }));
 }
 
 const whole = (x: unknown) => {
   const n = Number(x);
-  if (!Number.isInteger(n) || n < 0) throw new InputError("Consulta inválida.");
+  if (x === null || x === "" || !Number.isInteger(n) || n < 0 || n > 2 ** 31 - 1) throw new InputError("Consulta inválida.");
   return n;
 };
+type Point = { lat: number; lng: number; vals: Value[] };
 
-// One variable per request. No query returns the whole table.
-export function layer(db: DatabaseSync, base: unknown, variable: unknown) {
-  return db
-    .prepare("SELECT n, lat, lng, vals ->> ? AS value FROM points WHERE base = ? ORDER BY n")
-    .all(`$[${whole(variable)}]`, whole(base));
+// One variable per request. No query returns the whole table. Each consultation is logged
+// by position only: the log never holds labels or values.
+export async function layer(db: Db, who: Member, base: unknown, variable: unknown) {
+  const v = whole(variable);
+  const { rows } = await db.query(
+    `WITH l AS (${LOG} VALUES ($2::uuid, $3::text, 'variable', $1::int, $4))
+     SELECT n, key, data FROM osan_points WHERE base = $1::int ORDER BY n`,
+    [whole(base), who.id, who.email, "variable " + v],
+  );
+  return rows.map(({ n, key, data }) => {
+    const { lat, lng, vals } = unseal(key, data, String(n)) as Point;
+    return { n: n as number, lat, lng, value: vals[v] ?? null };
+  });
 }
 
-export function detail(db: DatabaseSync, base: unknown, n: unknown) {
-  const id = whole(base);
-  const meta = db.prepare("SELECT variables FROM bases WHERE id = ?").get(id);
-  const point = db.prepare("SELECT vals FROM points WHERE base = ? AND n = ?").get(id, whole(n));
-  if (!meta || !point) throw new InputError("Registro inexistente.");
-  const values = JSON.parse(point.vals as string) as Value[];
-  return (JSON.parse(meta.variables as string) as Variable[])
-    .map((v) => ({ label: v.label, dimension: v.dimension, value: values[v.id] }))
+export async function detail(db: Db, who: Member, base: unknown, n: unknown) {
+  const at = whole(n);
+  const { rows } = await db.query(
+    `WITH l AS (${LOG} VALUES ($3::uuid, $4::text, 'ficha', $1::int, $5))
+     SELECT b.key AS base_key, b.variables, p.key, p.data
+     FROM osan_points p JOIN osan_bases b ON b.id = p.base WHERE p.base = $1::int AND p.n = $2::int`,
+    [whole(base), at, who.id, who.email, "registro " + at],
+  );
+  if (!rows[0]) throw new InputError("Registro inexistente.");
+  const { vals } = unseal(rows[0].key, rows[0].data, String(at)) as Point;
+  return (unseal(rows[0].base_key, rows[0].variables, "variables") as Variable[])
+    .map((v) => ({ label: v.label, dimension: v.dimension, value: vals[v.id] }))
     .filter((v) => v.value !== null);
 }
 
-export function removeBase(db: DatabaseSync, base: unknown) {
-  db.prepare("DELETE FROM bases WHERE id = ?").run(whole(base));
+export async function removeBase(db: Db, who: Member, base: unknown) {
+  await db.query(
+    `WITH d AS (DELETE FROM osan_bases WHERE id = $1::int RETURNING id, name)
+     ${LOG} SELECT $2::uuid, $3::text, 'quitar', id, name FROM d`,
+    [whole(base), who.id, who.email],
+  );
+}
+
+// Newest first, for admins.
+export async function readLog(db: Db) {
+  return (await db.query("SELECT at, email, action, base, detail FROM osan_audit ORDER BY id DESC LIMIT 300")).rows;
 }

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// The page carries no data. The API answers only on the local, private service.
+// The page carries no data. The API asks for a session and a role on every request.
 export default function Page() {
   return <Bases />;
 }

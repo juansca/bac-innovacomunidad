@@ -68,7 +68,7 @@
   background: #fff;
 }
 .controls select,
-.controls input[type="search"] {
+.controls input {
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 7px 10px;
