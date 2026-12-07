@@ -35,7 +35,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  if (pathname === "/observatorio") return children;
+  if (pathname.startsWith("/observatorio")) return children;
 
   const visible = SECTIONS.filter((s) => !s.section || canView(state.role, s.section));
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/ofertas" && pathname.startsWith("/oferentes")));

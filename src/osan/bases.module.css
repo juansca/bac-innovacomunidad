@@ -1,0 +1,145 @@
+.page {
+  min-height: 100vh;
+  padding: 18px clamp(12px, 3vw, 32px) 40px;
+  background: #f4f7f8;
+  font: 400 16px/1.4 var(--font-fuente), sans-serif;
+}
+.page h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+.page h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 14px 0 6px;
+}
+.head,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.head {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.note {
+  color: #526d76;
+  font-size: 14px;
+  max-width: 70ch;
+}
+.error {
+  color: #a3233f;
+  font-weight: 600;
+}
+.chip,
+.upload {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"],
+.upload {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+.chip[aria-pressed="false"] {
+  color: #526d76;
+}
+.upload input {
+  display: none;
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.controls select,
+.controls input[type="search"] {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: #fff;
+  min-width: 0;
+}
+.controls select {
+  flex: 1 1 320px;
+  max-width: 100%;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+}
+.canvas {
+  position: relative;
+  height: min(72vh, 680px);
+  min-height: 420px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+.canvas > :first-child {
+  position: absolute;
+  inset: 0;
+}
+.side {
+  max-height: min(72vh, 680px);
+  overflow: auto;
+  padding: 4px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  user-select: none;
+}
+.legend li,
+.side dt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.legend i {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+.legend span {
+  margin-left: auto;
+  color: #526d76;
+}
+.side dt {
+  color: #526d76;
+  margin-top: 8px;
+}
+.side dd {
+  margin: 0;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* The app layout loads leaflet.css, whose tile pane sits above the atlas marker pane. */
+.grid .canvas :global(.leaflet-marker-pane) {
+  z-index: 600;
+}
+.grid .canvas :global(.leaflet-tooltip-pane) {
+  z-index: 650;
+}

@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Isolated static Observatorio build
 /.osan-web/
+
+# Real study files. Never commit.
+/databases/

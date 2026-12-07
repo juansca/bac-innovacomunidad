@@ -48,6 +48,16 @@ Para volver a la muestra original sin perder las cargas, detener el servidor y m
 
 La variable `OSAN_DEMO_TEST=1` selecciona una base independiente al iniciar Next directamente. Los tests de Vitest usan almacenamiento temporal.
 
+#### Bases reales del estudio (rama `observatorio-bases`)
+
+`/observatorio/bases` funciona solo en el servicio local (`OSAN_LOCAL_DEMO=1`, `127.0.0.1`). Todavía no hay login: no publicar esta pantalla ni sus datos hasta contar con identidad y permisos en servidor.
+
+- Se sube un CSV (coma o punto y coma) con columnas de latitud y longitud. El archivo original no se guarda.
+- Al ingresar se descartan identificadores (correo, dirección, fecha de nacimiento, metadatos de KoBo) y texto libre, se mezclan las filas y cada vivienda se desplaza entre 200 y 300 m. Solo queda esa copia en `.osan-data/bases.sqlite`, fuera de Git.
+- Las variables se agrupan por dimensión según palabras clave del encabezado (`dimensions` en `src/osan/bases.ts`), incluida Teledetección para futuras columnas satelitales.
+- No hay exportación. La API entrega una variable por consulta o la ficha de un registro. Una persona con acceso al equipo igual puede leer la base local.
+- La carpeta `databases/` con los archivos originales está ignorada por Git. El repositorio es público.
+
 ### Plataforma de gestión
 
 ```bash
