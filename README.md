@@ -82,7 +82,7 @@ vercel env pull .env.local
 node --env-file=.env.local scripts/osan-admin.mjs persona@ejemplo.org https://sitio
 ```
 
-El último comando crea las tablas y muestra el enlace del primer admin. `vercel env pull` reemplaza `.env.local`: la clave debe estar cargada en Vercel antes, igual en todos los entornos, porque comparten la misma base. En Supabase conviene además desactivar el registro público (Authentication → Sign In / Providers → «Allow new users to sign up»). Aunque quede activo, una cuenta sin fila en `osan_members` no accede a nada. Los tests usan Postgres en memoria (PGlite) y no tocan Supabase.
+`vercel.json` hace que Vercel construya la aplicación con Next.js y ejecute las funciones en São Paulo (`gru1`), junto a la base. El último comando crea las tablas y muestra el enlace del primer admin. `vercel env pull` reemplaza `.env.local`: la clave debe estar cargada en Vercel antes, igual en todos los entornos, porque comparten la misma base. En Supabase conviene además desactivar el registro público (Authentication → Sign In / Providers → «Allow new users to sign up»). Aunque quede activo, una cuenta sin fila en `osan_members` no accede a nada. Los tests usan Postgres en memoria (PGlite) y no tocan Supabase.
 
 ### Plataforma de gestión
 
