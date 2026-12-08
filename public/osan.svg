@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>OSAN</title>
+  <defs>
+    <linearGradient id="fruit" x1="0.1" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#ffe286"/>
+      <stop offset=".52" stop-color="#ffac36"/>
+      <stop offset="1" stop-color="#f66635"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2=".95" y2=".15">
+      <stop stop-color="#20b480"/>
+      <stop offset="1" stop-color="#abef87"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-29 32 36)">
+    <ellipse cx="32" cy="36" rx="31" ry="9" fill="none" stroke="#36bdc4" stroke-width="3.8"/>
+  </g>
+  <circle cx="31.5" cy="36" r="21" fill="url(#fruit)"/>
+  <path d="M30 16C29 6 39 3 48 4C46 13 39 17 30 16Z" fill="url(#leaf)"/>
+  <path d="M27 14C21 15 16 11 15 6C22 6 26 8 27 14Z" fill="#5adab2"/>
+  <path d="M16.6 31.8Q18 26 23.4 23.3" fill="none" stroke="#fff5cd" stroke-width="3.2" stroke-linecap="round"/>
+  <g transform="rotate(-29 32 36)" fill="none" stroke-linecap="round">
+    <path d="M5 40.4C16 47.1 48 47.1 59 40.4" stroke="#0c3140" stroke-width="8"/>
+    <path d="M1 36A31 9 0 0 0 63 36" stroke="#8af5dc" stroke-width="4"/>
+  </g>
+  <circle cx="58" cy="20" r="4.3" fill="#f2fff5" stroke="#175362" stroke-width="1.8"/>
+</svg>

@@ -42,3 +42,12 @@ next-env.d.ts
 
 # vitest
 .vitest/
+
+# Local OSAN demo, including SQLite sidecars
+/.osan-data/
+
+# Isolated static Observatorio build
+/.osan-web/
+
+# Real study files. Never commit.
+/databases/

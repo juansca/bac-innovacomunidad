@@ -1,0 +1,927 @@
+.osan .labNote {
+  background:#f5fffbeb;
+  border:1px solid #a9dad2;
+  padding:9px 14px;
+  border-radius:12px;
+  margin-bottom:14px;
+  font-size:15px;
+}
+.osan .obsContent {
+  background:linear-gradient(#f5ffffd9,#e8f6f4ed),url('/sierras.webp') center/cover fixed;
+}
+.osan .workspace .panel {
+  background:#fffffff0;
+  border-color:#bedbd9;
+}
+.osan {
+  --ink: #163b45;
+  --muted: #526d76;
+  --teal: #067c70;
+  --line: #dde6e9;
+  display: flex;
+  min-height: 100vh;
+  background: #f4f7f8;
+  color: var(--ink);
+  font:
+    400 16px/1.4 var(--font-fuente),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.osan button,
+.osan select,
+.osan summary {
+  cursor: pointer;
+}
+.osan button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.osan :focus-visible {
+  outline: 3px solid #ca7930;
+  outline-offset: 2px;
+}
+.osan .muted {
+  color: var(--muted);
+}
+.osan svg {
+  flex: none;
+}
+.osan :where(input, select, textarea) {
+  min-height: 39px;
+  color: var(--ink);
+  padding: 6px 10px;
+  border: 1px solid #cddcde;
+  border-radius: 8px;
+  background: white;
+  max-width: 100%;
+  font-size: 15px;
+}
+.osan input[type="date"] {
+  font-weight: 600;
+}
+.osan :where(button) {
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.osan .obsSide {
+  position: sticky;
+  top: 0;
+  width: 230px;
+  flex: none;
+  height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(170deg, #113e47, #0b2f39);
+  color: white;
+  padding: 24px 16px 17px;
+}
+.osan .identity {
+  padding: 0 12px 19px;
+  border-bottom: 1px solid #ffffff24;
+}
+.osan .identity p {
+  margin-top: 10px;
+  color: #d7e9e9;
+  line-height: 1.28;
+  font-size: 15px;
+}
+.osan .brand {
+  display: flex;
+  align-items: center;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  gap: 10px;
+}
+.osan .obsSide nav {
+  margin: 0 0 21px;
+}
+.osan .obsSide nav p {
+  color: #99c2c7;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  margin: 22px 0 7px 13px;
+}
+.osan .obsSide nav button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  border-radius: 8px;
+  text-align: left;
+  color: #dfebed;
+  padding: 10px 13px;
+  margin-top: 2px;
+  font-weight: 600;
+}
+.osan .obsSide nav button svg {
+  color: #a2cacc;
+}
+.osan .obsSide nav button:hover {
+  background: #1b4852;
+}
+.osan .obsSide nav button[aria-current] {
+  background: #18605e;
+  color: white;
+}
+.osan .obsSide nav button[aria-current] svg {
+  color: #9bf3d4;
+}
+.osan .obsSide nav button[aria-current]:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7de2bb;
+  margin-left: auto;
+}
+.osan .partner {
+  border-top: 1px solid #ffffff26;
+  padding: 14px 5px 0;
+  margin-top: auto;
+  font-size: 14px;
+  color: #b9d4d7;
+}
+.osan .partner p:first-child {
+  color: white;
+  font-weight: 600;
+}
+.osan .partner a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 12px;
+  color: #a5e7d7;
+}
+.osan .partner a:hover,
+.osan .textLink:hover {
+  text-decoration: underline;
+}
+.osan .obsContent {
+  min-width: 0;
+  flex: 1;
+}
+.osan .top,
+.osan .crumb,
+.osan .local,
+.osan .cmds,
+.osan .tools,
+.osan .siteFilter,
+.osan .dateCtrl,
+.osan .demoTag,
+.osan .btn,
+.osan .pageTitle,
+.osan .textLink,
+.osan .boxhead,
+.osan .mapLabel,
+.osan .mapKey,
+.osan .mapKey span,
+.osan .barCell,
+.osan .success,
+.osan .ringFooter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.osan .top {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  height: 59px;
+  padding-inline: clamp(20px, 2.6vw, 52px);
+  gap: 17px;
+  font-size: 15px;
+}
+.osan .viewLink,
+.osan .audience,
+.osan .resetCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.osan .viewLink {
+  color: #056c63;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.osan .viewLink:hover {
+  text-decoration: underline;
+}
+.osan .audience {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: #3b5a64;
+  font-size: 15px;
+  margin-top: -6px;
+}
+.osan .audience strong {
+  color: #056c63;
+}
+.osan .resetCheck {
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+@media (max-width: 730px) {
+  .osan .top:has(.viewLink) .crumb {
+    display: none;
+  }
+  .osan .top .viewLink {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .osan .top:has(.viewLink) {
+    height: auto;
+    min-height: 48px;
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+}
+.osan .hamburger {
+  display: none;
+}
+.osan .crumb,
+.osan .local {
+  color: var(--muted);
+}
+.osan .crumb b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.osan .demoTag {
+  margin-left: auto;
+  background: #fff4db;
+  color: #885313;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.osan .demoTag i,
+.osan .legend i,
+.osan .mapKey i {
+  display: inline-block;
+  background: #c47e16;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.osan .workspace {
+  margin: auto;
+  padding: 25px clamp(20px, 2.6vw, 52px);
+  max-width: 1600px;
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+.osan .pageTitle {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.osan h1 {
+  font-size: clamp(30px, 2.5vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.osan .boxhead h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.osan .btn,
+.osan .dateCtrl,
+.osan .siteFilter,
+.osan .sync {
+  padding: 7px 14px;
+  min-height: 39px;
+  border: 1px solid #cddade;
+  border-radius: 9px;
+  color: var(--ink);
+  background: white;
+  font-size: 15px;
+  font-weight: 600;
+  justify-content: center;
+}
+.osan .btn:not(:disabled):hover,
+.osan .sync:hover,
+.osan .legend button:hover,
+.osan .dataTable tr:hover {
+  background: #f0f7f6;
+}
+.osan .btn.primary {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+.osan .btn.primary:hover {
+  background: #09685e;
+}
+.osan .tools {
+  flex-wrap: wrap;
+  margin-top: -5px;
+}
+.osan .dateCtrl,
+.osan .siteFilter {
+  padding-block: 0;
+  color: var(--muted);
+}
+.osan .dateCtrl input,
+.osan .siteFilter select {
+  border: 0;
+  min-height: 36px;
+  padding: 4px 1px;
+}
+.osan .dateCtrl input {
+  width: 121px;
+}
+.osan .sync {
+  margin-left: auto;
+  padding: 8px 11px;
+}
+.osan .textLink {
+  color: #066e65;
+  font-weight: 600;
+}
+.osan .moreFilters {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 15px 20px;
+  gap: 10px 20px;
+}
+.osan .moreFilters label {
+  display: grid;
+  gap: 3px;
+  flex: 1 1 160px;
+  font-weight: 600;
+}
+.osan .moreFilters p {
+  width: 100%;
+  font-size: 14px;
+  color: var(--muted);
+}
+.osan .success {
+  background: #dcf3ec;
+  border-radius: 9px;
+  color: #145847;
+  padding: 12px;
+}
+.osan .success button {
+  margin-left: auto;
+}
+.osan .panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  min-width: 0;
+  box-shadow: 0 2px 4px #0d354005;
+}
+.osan .empty {
+  padding: 26px;
+}
+.osan .metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.osan .metric {
+  position: relative;
+  padding: 16px 18px 14px;
+  --tone: #107b76;
+  --bg: #e2f5ef;
+}
+.osan .metric.households {
+  --tone: #3e73a1;
+  --bg: #eaf3fc;
+}
+.osan .metric.survey {
+  --tone: #6558ab;
+  --bg: #f1edff;
+}
+.osan .metricIcon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--tone);
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+}
+.osan .metric h2 {
+  font-size: 15px;
+  color: #355460;
+  font-weight: 600;
+  padding-right: 34px;
+}
+.osan .metric > strong {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.26;
+}
+.osan .metric p,
+.osan .footNote,
+.osan .obsFoot {
+  font-size: 14px;
+  color: var(--muted);
+}
+.osan .smallBar {
+  display: inline-block;
+  width: 25%;
+  max-width: 74px;
+  margin: 0 0 7px 14px;
+}
+.osan .smallBar,
+.osan .barCell .track {
+  background: #e9eeef;
+  height: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.osan .smallBar i,
+.osan .barCell i {
+  display: block;
+  height: 100%;
+  background: var(--tone, #0b8978);
+  border-radius: 10px;
+}
+.osan .obsGrid {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1.56fr) minmax(310px, 1fr);
+  gap: 19px;
+}
+.osan .boxhead {
+  padding: 16px 19px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.osan .boxhead select {
+  font-size: 14px;
+  padding: 4px 8px;
+  min-height: 33px;
+}
+.osan .subTag {
+  background: #f0f4f6;
+  color: var(--muted);
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.osan .omap,
+.osan .ringPanel {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.osan .canvasMap {
+  position: relative;
+  overflow: hidden;
+  min-height: 270px;
+  flex: 1;
+  isolation: isolate;
+  user-select: none;
+}
+.osan .largeMap {
+  min-height: clamp(340px, 53vh, 610px);
+}
+.osan .mapScene,
+.osan .basemap {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.osan .pinmark {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+  white-space: nowrap;
+}
+.osan .pinmark strong {
+  width: 53px;
+  height: 53px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid white;
+  color: white;
+  font-size: 15px;
+  transition: scale 0.16s;
+}
+.osan .pinmark span,
+.osan .mapLabel,
+.osan .mapControls {
+  background: white;
+  border: 1px solid #dbe2dd;
+  box-shadow: 0 2px 6px #1a3a4021;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.osan .pinmark span {
+  padding: 2px 8px;
+  z-index: 1;
+}
+.osan .pinmark:hover strong,
+.osan .pinmark[aria-pressed="true"] strong {
+  scale: 1.12;
+}
+.osan .pinmark[aria-pressed="true"] span {
+  background: var(--ink);
+  color: white;
+}
+.osan .mapLabel {
+  position: absolute;
+  bottom: 11px;
+  left: 12px;
+  padding: 4px 8px;
+  gap: 5px;
+  background: #ffffffed;
+}
+.osan .mapControls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+}
+.osan .mapControls button {
+  width: 31px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+.osan .mapControls button + button {
+  border-top: 1px solid var(--line);
+}
+.osan .mapKey {
+  padding: 14px 18px;
+  gap: 5px 13px;
+  flex-wrap: wrap;
+  color: #3a535d;
+  font-size: 13px;
+}
+.osan .mapKey span {
+  gap: 5px;
+}
+.osan .mapBase {
+  margin-left: auto;
+}
+.osan .mapPopup {
+  background: #e9f6f2;
+  padding: 14px 19px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.osan .mapPopup .textLink {
+  margin-left: auto;
+}
+.osan .ringBody {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex: 1;
+  gap: 9px;
+  padding: 0 20px 13px;
+}
+.osan .obsDonut {
+  width: 143px;
+}
+.osan .legend {
+  width: 100%;
+}
+.osan .legend button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px;
+  width: 100%;
+  text-align: left;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.osan .legend i {
+  width: 10px;
+  height: 10px;
+}
+.osan .legend b {
+  margin-left: auto;
+}
+.osan .ringFooter {
+  background: #f5f9f9;
+  color: #355761;
+  border-top: 1px solid #e8eeee;
+  padding: 12px 20px;
+  font-size: 14px;
+}
+.osan .mobileTitle {
+  display: none;
+}
+@media (max-width: 1030px) {
+  .osan .mobileTitle {
+    display: grid;
+    color: #056c63;
+    font-size: 15px;
+    border-left: 3px solid #168574;
+    padding-left: 10px;
+  }
+  .osan .mobileTitle span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+}
+.osan .tableWrap {
+  position: relative;
+  overflow: auto;
+}
+.osan .dataTable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+  text-align: left;
+}
+.osan .dataTable th,
+.osan .dataTable td {
+  border-block: 1px solid #e7eded;
+  padding: 13px 19px;
+  white-space: nowrap;
+}
+.osan .dataTable th {
+  background: #f5f8f9;
+  color: #495f6a;
+  font-weight: 600;
+  font-size: 14px;
+  padding-block: 10px;
+}
+.osan .barCell .track {
+  width: clamp(65px, 7vw, 120px);
+}
+.osan .barCell.purple {
+  --tone: #756abb;
+}
+.osan .barCell strong {
+  min-width: 43px;
+  text-align: right;
+}
+.osan .footNote,
+.osan .pairSummary {
+  padding: 12px 20px;
+}
+.osan .pairSummary strong {
+  font-size: 23px;
+}
+.osan .envGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  padding: 0 20px;
+}
+.osan .envGrid > div {
+  background: #f0f7f6;
+  padding: 16px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.osan .envGrid h3 {
+  font-weight: 600;
+}
+.osan .envGrid strong {
+  font-size: 26px;
+}
+.osan .envGrid small {
+  color: var(--muted);
+}
+.osan .switches {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  background: #edf3f4;
+  padding: 4px;
+  border-radius: 10px;
+  margin: 0 19px;
+}
+.osan .switches button {
+  padding: 7px 14px;
+  font-weight: 600;
+  border-radius: 7px;
+}
+.osan .switches button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.osan .obsFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (max-height: 800px) {
+  .osan .obsSide {
+    padding-top: 14px;
+  }
+  .osan .identity {
+    padding-bottom: 13px;
+  }
+  .osan .obsSide nav button {
+    padding-block: 8px;
+  }
+  .osan .obsSide nav p {
+    margin-top: 15px;
+  }
+  .osan .workspace {
+    padding-top: 19px;
+    gap: 15px;
+  }
+  .osan .top {
+    height: 49px;
+  }
+}
+@media (max-width: 1250px) {
+  .osan .obsSide {
+    width: 213px;
+    padding-inline: 12px;
+  }
+  .osan .metric {
+    padding: 14px;
+  }
+  .osan .metricIcon {
+    top: 40px;
+    right: 12px;
+    width: 31px;
+    height: 31px;
+  }
+  .osan .metric h2 {
+    padding: 0;
+  }
+  .osan .smallBar {
+    display: none;
+  }
+  .osan .boxhead {
+    padding: 14px;
+  }
+  .osan .boxhead h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 1030px) {
+  .osan .obsSide {
+    display: none;
+  }
+  .osan .hamburger {
+    display: block;
+  }
+  .osan .obsSide.visibleMenu {
+    display: flex;
+    position: fixed;
+    z-index: 61;
+  }
+  .osan .overlay {
+    position: fixed;
+    inset: 0;
+    background: #0b303a88;
+    z-index: 60;
+  }
+}
+@media (max-width: 800px) {
+  .osan .obsGrid {
+    grid-template-columns: 1fr;
+  }
+  .osan .ringBody {
+    grid-template-columns: 1fr 1.5fr;
+    align-items: center;
+  }
+  .osan .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .osan .local {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  .osan .pageTitle {
+    align-items: start;
+  }
+  .osan .cmds {
+    width: 100%;
+  }
+  .osan .cmds button {
+    flex: 1;
+    padding-inline: 7px;
+  }
+  .osan .top {
+    height: 47px;
+    gap: 9px;
+    padding-inline: 13px;
+  }
+  .osan .crumb {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .osan .demoTag {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .osan .workspace {
+    padding: 16px 12px;
+  }
+  .osan .metric {
+    padding: 12px;
+  }
+  .osan .metricIcon {
+    width: 27px;
+    height: 27px;
+    right: 10px;
+    top: 38px;
+  }
+  .osan .metricIcon svg {
+    width: 17px;
+  }
+  .osan .metric h2 {
+    font-size: 14px;
+  }
+  .osan .metric p {
+    font-size: 13px;
+  }
+  .osan .metric > strong {
+    font-size: 29px;
+  }
+  .osan .ringBody {
+    grid-template-columns: 1fr;
+  }
+  .osan .mapKey {
+    gap: 6px 10px;
+  }
+  .osan .mapBase {
+    margin: 0;
+  }
+  .osan .dateCtrl,
+  .osan .siteFilter {
+    padding-inline: 7px;
+    font-size: 14px;
+    gap: 3px;
+  }
+  .osan .dateCtrl input {
+    width: 110px;
+    font-size: 14px;
+  }
+  .osan .siteFilter select {
+    font-size: 14px;
+    max-width: 150px;
+  }
+  .osan .mapControls {
+    right: 3px;
+    top: 3px;
+  }
+  .osan .pinmark span {
+    font-size: 11px;
+    padding: 2px 3px;
+  }
+  .osan .pinmark strong {
+    width: 43px;
+    height: 43px;
+    font-size: 13px;
+  }
+  .osan .obsFoot {
+    font-size: 13px;
+  }
+  .osan .moreFilters {
+    padding: 12px;
+  }
+  .osan .mapLabel {
+    font-size: 12px;
+  }
+}
+
+.osan .matrixTable :is(th, td) {
+  padding-inline: 12px;
+}
+.osan .matrixTable td:first-child,
+.osan .matrixTable th:first-child {
+  position: sticky;
+  left: 0;
+  background: #f5f9f9;
+  border-right: 1px solid #dce5e5;
+}
+@media (max-height: 790px) {
+  .osan .obsSide nav p {
+    margin-top: 10px;
+  }
+  .osan .obsSide nav button {
+    padding-block: 6px;
+  }
+}

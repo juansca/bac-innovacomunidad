@@ -1,0 +1,145 @@
+.layers {
+  container-type: inline-size;
+  z-index: 720;
+  position: relative;
+}
+.choices {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 10px;
+}
+.mobile {
+  display: none;
+}
+.tab {
+  position: relative;
+  flex: auto;
+  display: flex;
+  min-width: 0;
+}
+.tab > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 8px;
+  min-height: 42px;
+  line-height: 1.1;
+  font-weight: 600;
+  border-radius: 11px;
+  border: 1px solid transparent;
+}
+.tab > button svg {
+  color: var(--tone);
+}
+.tab > button:hover {
+  border-color: var(--tone);
+  background: #fff9;
+}
+.tab > button[aria-pressed="true"] {
+  color: white;
+  background: var(--tone);
+  box-shadow: 0 3px 9px #16364729;
+}
+.tab > button[aria-pressed="true"] svg {
+  color: white;
+}
+.tab > button[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(280px, 43cqw);
+  max-height: min(362px, 55svh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 7px;
+  border: 1px solid #b9d4cf;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 44px #15314444;
+}
+.menu[data-right="true"] {
+  left: auto;
+  right: 0;
+}
+.menu > span {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 10px;
+  color: var(--tone);
+}
+.menu button {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 7px;
+  font-size: 15px;
+}
+.menu button[aria-pressed="true"],
+.menu button:hover {
+  color: var(--tone);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--tone), transparent 91%);
+}
+@container (max-width:1050px) {
+  .tab > button span {
+    max-width: 84px;
+  }
+  .tab > button {
+    gap: 5px;
+    padding: 5px;
+    font-size: 15px;
+  }
+}
+@container (max-width:762px) {
+  .tab > button svg:first-child {
+    display: none;
+  }
+  .tab > button {
+    font-size: 14px;
+    gap: 2px;
+  }
+}
+@container (max-width:580px) {
+  .choices {
+    display: none;
+  }
+  .mobile {
+    display: grid;
+    grid-template-columns: auto;
+    gap: 5px;
+    padding: 8px 12px;
+  }
+  .mobile label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    color: #365661;
+    font-weight: 600;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .mobile select {
+    flex: 1;
+    margin-left: auto;
+    background: white;
+    border: 1px solid #c3d8d9;
+    border-radius: 7px;
+    min-width: 0;
+    max-width: calc(100% - 66px);
+    color: #143f49;
+    padding: 5px;
+    font-size: 14px;
+  }
+}

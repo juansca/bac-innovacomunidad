@@ -23,6 +23,7 @@ const SECTIONS: { href: string; text: string; short?: string; section?: Section 
 ];
 
 const EXTRA = [
+  { href: "/observatorio", text: "Observatorio · demo local" },
   { href: "/casos", text: "Catálogo de casos de uso" },
   { href: "/proximas-etapas", text: "Próximas etapas" },
 ];
@@ -33,6 +34,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  if (pathname.startsWith("/observatorio")) return children;
 
   const visible = SECTIONS.filter((s) => !s.section || canView(state.role, s.section));
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/ofertas" && pathname.startsWith("/oferentes")));

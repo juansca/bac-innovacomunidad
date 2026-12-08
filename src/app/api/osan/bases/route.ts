@@ -1,0 +1,35 @@
+import type { NextRequest } from "next/server";
+import { db, guarded, reply } from "@/osan/access";
+import { detail, ingest, layer, listBases, removeBase } from "@/osan/bases";
+
+export const runtime = "nodejs";
+// Vercel rejects request bodies over 4.5 MB.
+const MAX_BYTES = 4 * 1024 * 1024;
+
+// Real study data. Every handler checks session, second factor and role on the server.
+export function GET(req: NextRequest) {
+  const q = req.nextUrl.searchParams;
+  return guarded(req, "lector", (who) =>
+    q.has("point")
+      ? detail(db(), who, q.get("base"), q.get("point"))
+      : q.has("variable")
+        ? layer(db(), who, q.get("base"), q.get("variable"))
+        : listBases(db()),
+  );
+}
+
+export function POST(req: NextRequest) {
+  const bytes = Number(req.headers.get("content-length"));
+  if (!(bytes > 0 && bytes <= MAX_BYTES)) return reply({ error: "El archivo supera los 4 MB o está vacío." }, 413);
+  // The body is read only after the session and the role are accepted.
+  return guarded(
+    req,
+    "admin",
+    async (who) => ingest(db(), who, req.nextUrl.searchParams.get("name") ?? "", await req.text()),
+    201,
+  );
+}
+
+export function DELETE(req: NextRequest) {
+  return guarded(req, "admin", (who) => removeBase(db(), who, req.nextUrl.searchParams.get("base")));
+}
