@@ -50,17 +50,33 @@ La variable `OSAN_DEMO_TEST=1` selecciona una base independiente al iniciar Next
 
 #### Bases reales del estudio (rama `observatorio-bases`)
 
-`/observatorio/bases` pide iniciar sesión. Los datos están cifrados en Postgres (Supabase) y solo los lee el servidor. La demo ficticia del Observatorio (`/api/osan`) sigue siendo solo local.
+El Observatorio es abierto y ficticio, salvo la sección «Estudio» (`/observatorio#bases`), que muestra las bases reales y pide iniciar sesión. Los datos están cifrados en Postgres (Supabase) y solo los lee el servidor. La demo ficticia local (`/api/osan`) sigue siendo solo local.
+
+Son tres piezas separadas, en pantalla y en el servidor:
+
+| Pieza | En pantalla | API | Código |
+| --- | --- | --- | --- |
+| Sesión: quién sos | Botón «Ingresar» del encabezado | `/api/osan/session` | `src/osan/session.tsx`, `src/osan/access.ts` |
+| Usuarios y permisos | Página `/observatorio#usuarios`, con el botón «Usuarios» del encabezado, visible solo con el permiso | `/api/osan/users`, `/api/osan/log` | `src/osan/UsersView.tsx`, `src/osan/audit.ts` |
+| Datos: ver y cargar bases | Sección «Estudio» | `/api/osan/bases` | `src/osan/BasesView.tsx`, `src/osan/bases.ts` |
+
+Qué puede hacer cada rol está en un solo lugar, `src/osan/permissions.ts`. El servidor lo aplica en cada pedido y las pantallas leen la misma tabla para decidir qué mostrar:
+
+| Permiso | Qué habilita | Roles |
+| --- | --- | --- |
+| `consultar` | Ver las bases reales | `lector`, `admin` |
+| `cargar` | Subir y quitar bases | `admin` |
+| `administrar` | Dar y quitar accesos, leer el registro | `admin` |
 
 **Acceso**
 
 - **Por invitación.** No hay registro. Un admin carga el correo en «Dar acceso» y recibe un enlace de un solo uso, que entrega por un canal privado. Con ese enlace la persona elige su contraseña. El enlace vence según la configuración de Supabase (una hora por defecto).
 - **Segundo factor obligatorio.** En el primer ingreso la página muestra un código QR. Se escanea con una app de autenticación (Google Authenticator, Authy, 1Password u otra) y se ingresan los 6 dígitos. Desde entonces cada ingreso pide contraseña y código. El servidor no entrega datos a una sesión sin segundo factor.
-- **Celular perdido o contraseña olvidada.** Lo resuelve un admin: vuelve a cargar el correo en «Dar acceso». El enlace nuevo borra el segundo factor anterior y la persona elige contraseña y enrola otra vez. Si el único admin pierde el acceso, repetir el comando de puesta en marcha con su correo.
-- **Roles.** `lector` solo consulta. `admin` además sube y quita bases, da y quita accesos y lee el registro. «Quitar acceso» borra la cuenta y corta la sesión en el momento. Un admin no puede quitarse a sí mismo.
+- **Celular perdido o contraseña olvidada.** Lo resuelve un admin: vuelve a cargar el correo en «Dar acceso», en «Usuarios y permisos». El enlace nuevo borra el segundo factor anterior y la persona elige contraseña y enrola otra vez. Si el único admin pierde el acceso, repetir el comando de puesta en marcha con su correo.
+- **Roles.** `lector` solo consulta. `admin` además sube y quita bases, da y quita accesos y lee el registro. Los accesos se gestionan en «Usuarios y permisos», que solo ve quien tiene el permiso `administrar`. «Quitar acceso» borra la cuenta y corta la sesión en el momento. Un admin no puede quitarse a sí mismo.
 - **Sesiones cortas.** La sesión termina 8 horas después del ingreso (`SESSION_HOURS` en `src/osan/access.ts`).
-- **Comprobación en el servidor.** Sesión, segundo factor y rol se verifican en cada pedido (`guarded` en `src/osan/access.ts`). Sin sesión o sin segundo factor la API responde 401. Un lector que intenta subir, quitar o dar acceso recibe 403. El navegador nunca habla con Supabase y las cookies de sesión no son legibles desde JavaScript.
-- **Registro de accesos.** La tabla `osan_audit` guarda quién y cuándo ingresó, consultó una variable o una ficha, subió o quitó una base y dio o quitó un acceso. Anota la posición de la variable o del registro, nunca etiquetas ni valores. Solo se agregan filas y solo un admin puede leerlas, desde «Registro de accesos».
+- **Comprobación en el servidor.** Sesión, segundo factor y permiso se verifican en cada pedido (`guarded` en `src/osan/access.ts`). Sin sesión o sin segundo factor la API responde 401. Quien no tiene el permiso recibe 403, aunque llegue a la dirección de la página. El navegador nunca habla con Supabase y las cookies de sesión no son legibles desde JavaScript.
+- **Registro de accesos.** La tabla `osan_audit` guarda quién y cuándo ingresó, consultó una variable o una ficha, subió o quitó una base y dio o quitó un acceso. Anota la posición de la variable o del registro, nunca etiquetas ni valores. Solo se agregan filas y solo se leen con el permiso `administrar`, desde «Usuarios y permisos».
 
 **Datos**
 

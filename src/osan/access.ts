@@ -4,8 +4,9 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { Pool } from "pg";
 import { postgres } from "../../supabase/connection.mjs";
-import { refusal, type Db, type Member, type Role } from "./bases";
+import type { Db } from "./bases";
 import { InputError } from "./commands";
+import { refusal, type Action, type Member, type Role } from "./permissions";
 
 // Identity and the second factor come from Supabase Auth, the role from osan_members.
 // All are checked here, on the server, for every request. The browser never talks to Supabase.
@@ -23,10 +24,11 @@ export async function auth() {
   const jar = await cookies();
   return createServerClient(url(), publicKey(), {
     cookieOptions: {
+      name: "osan-sesion",
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
-      path: "/api/osan/bases",
+      path: "/api/osan",
     },
     cookies: {
       getAll: () => jar.getAll(),
@@ -69,14 +71,14 @@ function foreign(req: NextRequest) {
 }
 
 // `need` null is for signing in and out. "sesion" accepts a session without second factor.
-export async function guarded(req: NextRequest, need: Role | "sesion" | null, work: (who: Member) => unknown, status = 200) {
+export async function guarded(req: NextRequest, need: Action | "sesion" | null, work: (who: Member) => unknown, status = 200) {
   if (!process.env.POSTGRES_URL || !url() || !process.env.OSAN_DATA_KEY) return reply({ error: "El acceso a las bases no está configurado." }, 503);
   if (foreign(req)) return reply({ error: "Origen no permitido." }, 403);
   try {
     const who = need && (await member());
     const refused = need ? refusal(who, need) : 0;
-    if (refused === 401) return reply({ error: "Iniciá sesión para ver las bases." }, 401);
-    if (refused) return reply({ error: "Tu usuario solo puede consultar." }, 403);
+    if (refused === 401) return reply({ error: "Iniciá sesión para continuar." }, 401);
+    if (refused) return reply({ error: "Tu usuario no tiene permiso para esto." }, 403);
     return reply((await work(who as Member)) ?? {}, status);
   } catch (error) {
     if (error instanceof InputError) return reply({ error: error.message }, 400);

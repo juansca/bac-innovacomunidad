@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
-import { Bases } from "@/osan/BasesView";
+"use client";
 
-export const metadata: Metadata = {
-  icons: { icon: "/osan.svg" },
-  title: { absolute: "OSAN · Bases del estudio" },
-  robots: { index: false, follow: false },
-};
+import { useEffect } from "react";
 
-// The page carries no data. The API asks for a session and a role on every request.
+// The study bases are a section of the Observatorio. Old addresses and access links land there.
 export default function Page() {
-  return <Bases />;
+  useEffect(() => location.replace("/observatorio" + (location.hash || "#bases")), []);
+  return null;
 }

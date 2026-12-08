@@ -2,9 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AtlasMap } from "./AtlasMap";
-import type { Member, Variable } from "./bases";
+import type { Variable } from "./bases";
+import { api, useSession } from "./session";
 import a from "./atlas.module.css";
 import s from "./bases.module.css";
+
+// The real study data: reading the bases and, with permission, loading them. Signing in
+// and managing access live elsewhere (session.tsx, UsersView.tsx).
 
 type Base = { id: number; name: string; at: string; total: number; located: number; variables: Variable[] };
 type Value = string | number | null;
@@ -16,179 +20,6 @@ const palette = ["#087564", "#a13654", "#7550aa", "#e6a019", "#29689e", "#547722
 const OTHER = "#5b6b78";
 const EMPTY = "#c5ccd4";
 const show = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 2 });
-
-async function api(query = "", init?: RequestInit) {
-  const response = await fetch("/api/osan/bases" + query, { cache: "no-store", ...init });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(data.error ?? "No se pudo completar la operación.");
-  return data;
-}
-
-const send = (method: string, body: object): RequestInit => ({
-  method,
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body),
-});
-
-// Signs in, or sets the password when the page was opened from an access link.
-function Access({ onDone }: { onDone: () => void }) {
-  const [link] = useState(() => location.hash.match(/^#acceso=(invite|recovery)\.(\w+)$/));
-  const [error, setError] = useState("");
-  return (
-    <form
-      className={s.controls}
-      onSubmit={(e) => {
-        e.preventDefault();
-        const form = Object.fromEntries(new FormData(e.currentTarget));
-        api("/session", send("POST", link ? { ...form, type: link[1], token: link[2] } : form))
-          .then(() => {
-            history.replaceState(null, "", location.pathname);
-            onDone();
-          })
-          .catch((x) => setError(x.message));
-      }}
-    >
-      <p className={s.note}>
-        {link
-          ? "Elegí una contraseña de al menos 10 caracteres para activar tu acceso."
-          : "El acceso es por invitación. Ingresá con el correo y la contraseña de tu cuenta."}
-      </p>
-      <div className={s.row}>
-        {!link && <input name="email" type="email" required autoComplete="username" placeholder="Correo" aria-label="Correo" />}
-        <input name="password" type="password" required minLength={10} autoComplete={link ? "new-password" : "current-password"} placeholder="Contraseña" aria-label="Contraseña" />
-        <button className={s.upload}>{link ? "Guardar contraseña y entrar" : "Ingresar"}</button>
-      </div>
-      {error && <p className={s.error} role="alert">{error}</p>}
-    </form>
-  );
-}
-
-// Second step of every sign-in. The first time it shows the QR to enrol an authenticator app.
-function SecondFactor({ enroll, onDone }: { enroll: boolean; onDone: () => void }) {
-  const [setup, setSetup] = useState<{ qr: string; secret: string }>();
-  const [error, setError] = useState("");
-  useEffect(() => {
-    if (enroll)
-      api("/session", send("POST", { enroll: true }))
-        .then(setSetup)
-        .catch((x) => setError(x.message));
-  }, [enroll]);
-  return (
-    <form
-      className={s.controls}
-      onSubmit={(e) => {
-        e.preventDefault();
-        api("/session", send("POST", { code: new FormData(e.currentTarget).get("code") }))
-          .then(onDone)
-          .catch((x) => setError(x.message));
-      }}
-    >
-      <p className={s.note}>
-        {enroll
-          ? "Para terminar, escaneá el código con una app de autenticación (Google Authenticator, Authy, 1Password u otra) e ingresá los 6 dígitos que muestra. Se piden en cada ingreso."
-          : "Ingresá los 6 dígitos de tu app de autenticación."}
-      </p>
-      {setup && (
-        <div className={s.row}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- inline QR from the server */}
-          <img src={setup.qr} alt="Código QR para la app de autenticación" width={180} height={180} />
-          <span className={s.note}>Si no podés escanear, cargá esta clave a mano: <code>{setup.secret}</code></span>
-        </div>
-      )}
-      <div className={s.row}>
-        <input name="code" required inputMode="numeric" pattern="[0-9 ]{6,7}" autoComplete="one-time-code" placeholder="Código de 6 dígitos" aria-label="Código de 6 dígitos" />
-        <button className={s.upload}>Verificar</button>
-      </div>
-      {error && <p className={s.error} role="alert">{error}</p>}
-    </form>
-  );
-}
-
-type Entry = { at: string; email: string; action: string; base: number | null; detail: string };
-
-function AccessLog() {
-  const [log, setLog] = useState<Entry[]>();
-  return (
-    <details className={s.controls} onToggle={(e) => e.currentTarget.open && api("/log").then(setLog).catch(() => setLog([]))}>
-      <summary>Registro de accesos</summary>
-      <ul className={s.note}>
-        {log?.map((l, i) => (
-          <li key={i}>
-            {new Date(l.at).toLocaleString("es-AR")} · {l.email} · {l.action}
-            {l.base === null ? "" : ` · base ${l.base}`} {l.detail}
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
-
-function Invite({ me }: { me: string }) {
-  const [made, setMade] = useState<{ email: string; link: string }>();
-  const [error, setError] = useState("");
-  const [users, setUsers] = useState<{ id: string; email: string; role: string }[]>([]);
-  const list = useCallback(
-    () =>
-      api("/users")
-        .then(setUsers)
-        .catch((x) => setError(x.message)),
-    [],
-  );
-  useEffect(() => {
-    list();
-  }, [list]);
-  return (
-    <form
-      className={s.controls}
-      onSubmit={(e) => {
-        e.preventDefault();
-        setError("");
-        api("/users", send("POST", Object.fromEntries(new FormData(e.currentTarget))))
-          .then(setMade)
-          .then(list)
-          .catch((x) => setError(x.message));
-      }}
-    >
-      <div className={s.row}>
-        <strong>Dar acceso</strong>
-        <input name="email" type="email" required placeholder="Correo de la persona" aria-label="Correo de la persona" />
-        <select name="role" aria-label="Rol">
-          <option value="lector">Lector: solo consulta</option>
-          <option value="admin">Admin: sube, quita y da acceso</option>
-        </select>
-        <button className={s.chip}>Generar enlace</button>
-      </div>
-      {made && (
-        <div className={s.row}>
-          <input readOnly aria-label={"Enlace de acceso para " + made.email} value={made.link} onFocus={(e) => e.target.select()} style={{ flex: "1 1 320px" }} />
-          <span className={s.note}>Enviá este enlace a {made.email} por un canal privado. Sirve una sola vez y vence pronto. Si la persona ya tenía acceso, deberá elegir contraseña y enrolar de nuevo su segundo factor.</span>
-        </div>
-      )}
-      {error && <p className={s.error} role="alert">{error}</p>}
-      <ul className={s.note}>
-        {users.map((u) => (
-          <li key={u.id} className={s.row}>
-            {u.email} · {u.role}
-            {u.email !== me && (
-              <button
-                type="button"
-                className={s.chip}
-                onClick={() =>
-                  confirm(`¿Quitar el acceso de ${u.email}? Se borra su cuenta.`) &&
-                  api("/users?user=" + u.id, { method: "DELETE" })
-                    .then(list)
-                    .catch((x) => setError(x.message))
-                }
-              >
-                Quitar acceso
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </form>
-  );
-}
 
 // Quartiles for numbers. The seven most frequent answers for closed lists.
 export function paint(kind: Variable["kind"], rows: readonly Row[]) {
@@ -217,9 +48,9 @@ export function paint(kind: Variable["kind"], rows: readonly Row[]) {
   };
 }
 
-export function Bases() {
-  // undefined while asking, null without a session.
-  const [me, setMe] = useState<Pick<Member, "email" | "role"> & { mfa: "ok" | "verify" | "enroll" } | null>();
+export function Bases({ signIn }: { signIn: () => void }) {
+  const { me, ready, may } = useSession();
+  const load = may("cargar");
   const [bases, setBases] = useState<Base[]>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -244,30 +75,18 @@ export function Bases() {
 
   const refresh = useCallback(
     () =>
-      api()
+      api("/bases")
         .then(setBases)
         .catch((e) => setError(e.message)),
     [],
   );
-  const enter = useCallback(
-    () =>
-      api("/session")
-        .then(setMe)
-        .catch(() => setMe(null)),
-    [],
-  );
-  useEffect(() => {
-    enter();
-  }, [enter]);
-  const ready = me?.mfa === "ok";
   useEffect(() => {
     if (ready) refresh();
   }, [ready, refresh]);
-  const admin = ready && me.role === "admin";
   useEffect(() => {
     if (!base || !variable) return;
     let stale = false;
-    api(`?base=${base.id}&variable=${variable.id}`)
+    api(`/bases?base=${base.id}&variable=${variable.id}`)
       .then((data) => stale || setRows(data))
       .catch((e) => setError(e.message));
     return () => {
@@ -277,7 +96,7 @@ export function Bases() {
   useEffect(() => {
     if (!base || selected === null) return;
     let stale = false;
-    api(`?base=${base.id}&point=${selected}`)
+    api(`/bases?base=${base.id}&point=${selected}`)
       .then((data) => stale || setFacts(data))
       .catch((e) => setError(e.message));
     return () => {
@@ -317,7 +136,7 @@ export function Bases() {
     setBusy(true);
     setError("");
     try {
-      const made = await api("?name=" + encodeURIComponent(file.name), {
+      const made = await api("/bases?name=" + encodeURIComponent(file.name), {
         method: "POST",
         headers: { "Content-Type": "text/csv" },
         body: file,
@@ -332,40 +151,39 @@ export function Bases() {
   }
   async function remove(b: Base) {
     if (!confirm(`¿Quitar «${b.name}»? No se puede deshacer.`)) return;
-    await api("?base=" + b.id, { method: "DELETE" }).catch((e) => setError(e.message));
+    await api("/bases?base=" + b.id, { method: "DELETE" }).catch((e) => setError(e.message));
     setSelected(null);
     refresh();
   }
 
   return (
-    <main className={a.atlas + " " + s.page}>
-      <div className={s.head}>
+    <>
+      <header className={a.tools}>
         <div>
-          <h1>Bases del estudio</h1>
-          <p className={s.note}>
-            Datos reales, con acceso por invitación. Al ingresar un archivo se descartan identificadores y texto libre, y
-            cada vivienda se desplaza entre 200 y 300 m. El archivo original no se guarda y no hay exportación.
-          </p>
+          <div className={a.location}>Gran Córdoba · Argentina</div>
+          <h1>
+            Bases del estudio
+            <span>Datos reales · acceso restringido</span>
+          </h1>
         </div>
-        {me && (
-          <div className={s.row}>
-            <span className={s.note}>{me.email} · {me.role}</span>
-            {admin && (
-              <label className={s.upload}>
-                {busy ? "Procesando…" : "Subir base (CSV)"}
-                <input type="file" accept=".csv,text/csv" disabled={busy} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
-              </label>
-            )}
-            <button className={s.chip} onClick={() => api("/session", { method: "DELETE" }).finally(() => { setBases(undefined); setMe(null); })}>
-              Salir
-            </button>
-          </div>
+        {load && (
+          <label className={s.upload}>
+            {busy ? "Procesando…" : "Subir base (CSV)"}
+            <input type="file" accept=".csv,text/csv" disabled={busy} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
         )}
-      </div>
-      {me === null && <Access onDone={enter} />}
-      {me && !ready && <SecondFactor enroll={me.mfa === "enroll"} onDone={enter} />}
-      {admin && <Invite me={me.email} />}
-      {admin && <AccessLog />}
+      </header>
+      <section className={a.panel + " " + s.body} aria-label="Bases del estudio">
+      <p className={s.note}>
+        Al ingresar un archivo se descartan identificadores y texto libre, y cada vivienda se desplaza entre 200 y
+        300 m. El archivo original no se guarda y no hay exportación.
+      </p>
+      {!ready && me !== undefined && (
+        <div className={s.row}>
+          <span className={s.note}>Estos datos se ven con la sesión iniciada. El resto del Observatorio es abierto.</span>
+          <button className={s.upload} onClick={signIn}>Ingresar</button>
+        </div>
+      )}
       {error && <p className={s.error} role="alert">{error}</p>}
       {ready && bases && !bases.length && <p className={s.note}>Todavía no hay bases cargadas.</p>}
       {ready && base && (
@@ -379,7 +197,7 @@ export function Bases() {
             <span className={s.note}>
               {base.located} de {base.total} registros con ubicación · {base.variables.length} variables
             </span>
-            {admin && <button className={s.chip} onClick={() => remove(base)}>Quitar esta base</button>}
+            {load && <button className={s.chip} onClick={() => remove(base)}>Quitar esta base</button>}
           </div>
           <div className={s.controls}>
             <div className={s.row} role="group" aria-label="Dimensiones visibles">
@@ -445,6 +263,7 @@ export function Bases() {
           </div>
         </>
       )}
-    </main>
+      </section>
+    </>
   );
 }

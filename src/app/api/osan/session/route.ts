@@ -1,9 +1,11 @@
 import type { NextRequest } from "next/server";
 import { auth, db, guarded } from "@/osan/access";
-import { record } from "@/osan/bases";
+import { record } from "@/osan/audit";
 import { InputError } from "@/osan/commands";
 
 export const runtime = "nodejs";
+
+// Identity only: who is signed in and the steps to sign in and out.
 
 // `mfa` tells the page which step is next: enrol the second factor, enter its code, or none.
 export function GET(req: NextRequest) {

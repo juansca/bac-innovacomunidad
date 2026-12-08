@@ -24,4 +24,4 @@ for (const f of (await admin.mfa.listFactors({ userId: made.data.user.id })).dat
   await admin.mfa.deleteFactor({ userId: made.data.user.id, id: f.id });
 await db.end();
 const { verification_type, hashed_token } = made.data.properties;
-console.log(`${origin}/observatorio/bases#acceso=${verification_type}.${hashed_token}`);
+console.log(`${origin}/observatorio#acceso=${verification_type}.${hashed_token}`);
