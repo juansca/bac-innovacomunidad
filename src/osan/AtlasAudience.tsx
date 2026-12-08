@@ -35,8 +35,11 @@ export const sections = {
   historia: ["Historia", "clock"],
   cruces: ["Cruces", "scatter"],
   modelado: ["Modelado", "model"],
+  // Real study data. This section asks for sign-in; the others are open and synthetic.
+  bases: ["Estudio", "database"],
 } as const satisfies Record<string, [string, SymbolName]>;
-export type Area = keyof typeof sections;
+// "usuarios" has its own header button, shown only with the permission.
+export type Area = keyof typeof sections | "usuarios";
 export function path(view: Audience, area: Area) {
   if (area === "actual") return "#" + view;
   return "#" + (view === "publico" ? "" : view + "/") + area;
@@ -45,7 +48,8 @@ export function route(hash: string) {
   const [first, second] = hash.slice(1).split("/");
   const view: Audience = first === "banco-demo" || first === "ministerio" ? first : "publico";
   const part = second || first;
-  const area: Area = part === "historia" || part === "modelado" || part === "cruces" ? part : "actual";
+  const area: Area =
+    part === "historia" || part === "modelado" || part === "cruces" || part === "bases" || part === "usuarios" ? part : "actual";
   return { view, area };
 }
 

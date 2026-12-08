@@ -2,7 +2,9 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, test } from "vitest";
-import { detail, ingest, layer, listBases, parseCsv, readLog, refusal, removeBase, type Member } from "./bases";
+import { readLog } from "./audit";
+import { detail, ingest, layer, listBases, parseCsv, removeBase } from "./bases";
+import type { Member } from "./permissions";
 
 const csv =
   "﻿Correo;Edad;_Punto GPS_latitude;_Punto GPS_longitude;Sexo;¿Cuál es su trabajo?;NDVI\r\n" +
@@ -17,16 +19,6 @@ test("reads quoted cells and both separators", () => {
     ["a", 'b "c", d'],
     ["1", "x\ny"],
   ]);
-});
-
-test("asks for a session with second factor, and for an admin to change anything", () => {
-  const lector: Member = { ...admin, role: "lector" };
-  expect([refusal(null, "sesion"), refusal(null, "lector"), refusal(null, "admin")]).toEqual([401, 401, 401]);
-  // Password alone only reaches the second-factor step.
-  expect([refusal({ ...lector, mfa: false }, "sesion"), refusal({ ...lector, mfa: false }, "lector")]).toEqual([0, 401]);
-  expect(refusal({ ...admin, mfa: false }, "admin")).toBe(401);
-  expect([refusal(lector, "lector"), refusal(lector, "admin")]).toEqual([0, 403]);
-  expect(refusal(admin, "admin")).toBe(0);
 });
 
 test("stores only ciphertext, serves one variable at a time and logs every consultation", async () => {

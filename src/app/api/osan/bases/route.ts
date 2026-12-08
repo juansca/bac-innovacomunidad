@@ -6,10 +6,11 @@ export const runtime = "nodejs";
 // Vercel rejects request bodies over 4.5 MB.
 const MAX_BYTES = 4 * 1024 * 1024;
 
-// Real study data. Every handler checks session, second factor and role on the server.
+// Real study data only: reading, uploading and removing bases. Signing in lives in
+// /api/osan/session and access management in /api/osan/users.
 export function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
-  return guarded(req, "lector", (who) =>
+  return guarded(req, "consultar", (who) =>
     q.has("point")
       ? detail(db(), who, q.get("base"), q.get("point"))
       : q.has("variable")
@@ -24,12 +25,12 @@ export function POST(req: NextRequest) {
   // The body is read only after the session and the role are accepted.
   return guarded(
     req,
-    "admin",
+    "cargar",
     async (who) => ingest(db(), who, req.nextUrl.searchParams.get("name") ?? "", await req.text()),
     201,
   );
 }
 
 export function DELETE(req: NextRequest) {
-  return guarded(req, "admin", (who) => removeBase(db(), who, req.nextUrl.searchParams.get("base")));
+  return guarded(req, "cargar", (who) => removeBase(db(), who, req.nextUrl.searchParams.get("base")));
 }

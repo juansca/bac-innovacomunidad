@@ -1,5 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes, randomInt } from "node:crypto";
+import { LOG } from "./audit";
 import { InputError } from "./commands";
+import type { Member } from "./permissions";
 
 // Private study files. The uploaded file is never stored: identifiers and
 // free text are dropped, rows are shuffled and every home is displaced before saving.
@@ -117,15 +119,6 @@ export function prepare(text: string) {
 
 // pg's Pool in the app, PGlite in tests.
 export type Db = { query(text: string, params?: unknown[]): Promise<{ rows: Record<string, unknown>[] }> };
-export type Role = "admin" | "lector";
-// `mfa` is true once the session passed the second factor.
-export type Member = { id: string; email: string; role: Role; mfa: boolean };
-
-// Readers consult. Only admins upload, remove and give access. Data needs the second
-// factor; "sesion" is for the steps that enrol or verify it.
-export const refusal = (who: Member | null, need: Role | "sesion") =>
-  !who ? 401 : need === "sesion" ? 0 : !who.mfa ? 401 : need === "admin" && who.role !== "admin" ? 403 : 0;
-
 // OSAN_DATA_KEY holds "version:base64" entries separated by commas, each a 32-byte key.
 // The first one writes and all of them read, so a key can be rotated.
 function keys() {
@@ -155,12 +148,6 @@ function unseal(id: unknown, data: unknown, bind: string) {
     .setAAD(Buffer.from(bind))
     .setAuthTag(raw.subarray(12, 28));
   return JSON.parse(Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString("utf8"));
-}
-
-const LOG = "INSERT INTO osan_audit(user_id, email, action, base, detail)";
-
-export async function record(db: Db, who: Member, action: string, detail = "") {
-  await db.query(`${LOG} VALUES ($1::uuid, $2::text, $3, NULL, $4)`, [who.id, who.email, action, detail]);
 }
 
 // One statement, so the base, its points and the log row are saved together or not at all.
@@ -242,9 +229,4 @@ export async function removeBase(db: Db, who: Member, base: unknown) {
      ${LOG} SELECT $2::uuid, $3::text, 'quitar', id, name FROM d`,
     [whole(base), who.id, who.email],
   );
-}
-
-// Newest first, for admins.
-export async function readLog(db: Db) {
-  return (await db.query("SELECT at, email, action, base, detail FROM osan_audit ORDER BY id DESC LIMIT 300")).rows;
 }

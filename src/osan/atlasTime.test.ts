@@ -41,5 +41,7 @@ describe("temporal queries", () => {
       for (const area of Object.keys(sections) as Area[]) {
         expect(route(path(view, area))).toEqual({ view, area });
       }
+    // Reached from its own header button, not from the tabs.
+    expect(route(path("publico", "usuarios"))).toEqual({ view: "publico", area: "usuarios" });
   });
 });

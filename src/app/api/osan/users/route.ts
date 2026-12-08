@@ -4,13 +4,15 @@ import { InputError } from "@/osan/commands";
 
 export const runtime = "nodejs";
 
+// Access management only. Every handler needs the "administrar" permission.
+
 // There is no open sign-up. An admin registers the e-mail and hands over a one-use link;
 // the person chooses a password with it and enrols a second factor. The same call changes
 // the role or renews access: it clears the second factor, for a lost or replaced phone.
 export function POST(req: NextRequest) {
   return guarded(
     req,
-    "admin",
+    "administrar",
     async (who) => {
       const body = await req.json().catch(() => ({}));
       const email = String(body.email ?? "").trim().toLowerCase();
@@ -31,19 +33,19 @@ export function POST(req: NextRequest) {
         [made.data.user.id, email, role, who.id, who.email],
       );
       // In the fragment, so the token stays out of server logs.
-      return { email, role, link: `${req.nextUrl.origin}/observatorio/bases#acceso=${verification_type}.${hashed_token}` };
+      return { email, role, link: `${req.nextUrl.origin}/observatorio#acceso=${verification_type}.${hashed_token}` };
     },
     201,
   );
 }
 
 export function GET(req: NextRequest) {
-  return guarded(req, "admin", async () => (await db().query("SELECT user_id AS id, email, role FROM osan_members ORDER BY email")).rows);
+  return guarded(req, "administrar", async () => (await db().query("SELECT user_id AS id, email, role FROM osan_members ORDER BY email")).rows);
 }
 
 // Ends the access at once: the role goes first, then the account and its sessions.
 export function DELETE(req: NextRequest) {
-  return guarded(req, "admin", async (who) => {
+  return guarded(req, "administrar", async (who) => {
     const id = req.nextUrl.searchParams.get("user") ?? "";
     if (!/^[0-9a-f-]{36}$/.test(id) || id === who.id) throw new InputError("No podés quitar tu propio acceso.");
     await db().query(

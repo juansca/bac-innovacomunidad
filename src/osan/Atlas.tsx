@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { atlasAges, atlasMetrics, atlasWaves, type AtlasMetric } from "./atlasSchema";
 import { atlasRows, atlasLocalities, summarize } from "./atlasData";
 import { AtlasModel } from "./AtlasModel";
@@ -31,7 +31,17 @@ import s from "./atlas.module.css";
 
 import { themes, AtlasLayers } from "./AtlasLayers";
 import { AtlasCategories } from "./AtlasCategories";
-type Overlay = "series" | "view" | "guide" | "method" | "profile" | "find" | "children" | null;
+import { Bases } from "./BasesView";
+import { Users } from "./UsersView";
+import { SignIn, signOut, useSession } from "./session";
+import b from "./bases.module.css";
+type Overlay = "series" | "view" | "guide" | "method" | "profile" | "find" | "children" | "signin" | "session" | null;
+
+// An access link carries its token in the hash and opens the sign-in dialog.
+const watchHash = (notify: () => void) => {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+};
 
 function Filter({
   name,
@@ -89,7 +99,21 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
   const [y, setY] = useState(atlasMetrics[0]);
 
   const [selected, pick] = useState<string | null>(null);
-  const [overlay, open] = useState<Overlay>(null);
+  const [chosen, open] = useState<Overlay>(null);
+  const session = useSession();
+  const invited = useSyncExternalStore(
+    watchHash,
+    () => location.hash.startsWith("#acceso="),
+    () => false,
+  );
+  // The sign-in dialog closes itself once the person is in.
+  const overlay: Overlay = session.ready
+    ? chosen === "signin"
+      ? null
+      : chosen
+    : invited || chosen === "session"
+      ? "signin"
+      : chosen;
   const [maximized, expand] = useState(false);
   const large = maximized && !cross && !model;
   const metric = cross ? y : mapMetric;
@@ -169,7 +193,7 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
         </div>
         <Partners />
         <nav aria-label="Observatorio">
-          {(Object.keys(sections) as Area[]).map((tab) => (
+          {(Object.keys(sections) as (keyof typeof sections)[]).map((tab) => (
             <a
               key={tab}
               href={path(view, tab)}
@@ -187,8 +211,22 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
         <button className={s.audience} aria-label="Elegir perfil de consulta" onClick={() => open("view")}>
           {views[view][0]} <Icon name="down" size={15} />
         </button>
+        {session.may("administrar") && (
+          <a className={s.audience} href={path(view, "usuarios")} aria-current={area === "usuarios" ? "page" : undefined}>
+            Usuarios
+          </a>
+        )}
+        <button className={s.audience} onClick={() => open(session.ready ? "session" : "signin")}>
+          {session.ready ? session.me!.email.split("@")[0] : "Ingresar"}
+        </button>
       </header>
       <main id="atlas-main" tabIndex={-1} className={s.main}>
+        {area === "bases" ? (
+          <Bases signIn={() => open("signin")} />
+        ) : area === "usuarios" ? (
+          <Users />
+        ) : (
+          <>
         <header className={s.tools}>
           <div>
             <div className={s.location}>Gran Córdoba · Argentina {bank && " / Banco · prueba abierta"}</div>
@@ -371,6 +409,8 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
             </aside>
           </div>
         )}
+          </>
+        )}
         <footer>
           <span>Observatorio de Seguridad Alimentaria y Nutricional</span>
           <button onClick={() => open("method")}>
@@ -384,7 +424,7 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
             </button>
           )}
           {bank && <a href="#carga">Carga de prueba</a>}
-          {!model && (
+          {!model && area !== "bases" && area !== "usuarios" && (
             <button onClick={() => open("find")}>
               <Icon name="matrix" size={16} />
               Ver comedores en tabla
@@ -393,6 +433,31 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
           <PoweredBy />
         </footer>
       </main>
+      {overlay === "signin" && (
+        <Dialog
+          title="Ingresar"
+          caption="El acceso es por invitación. Los datos ficticios del Observatorio no lo necesitan."
+          close={() => {
+            if (invited) location.hash = path(view, "actual");
+            open(null);
+          }}
+        >
+          <SignIn />
+        </Dialog>
+      )}
+      {overlay === "session" && (
+        <Dialog title="Tu sesión" caption={session.me!.email + " · " + session.me!.role} close={() => open(null)}>
+          <button
+            className={b.chip}
+            onClick={() => {
+              signOut();
+              open(null);
+            }}
+          >
+            Cerrar sesión
+          </button>
+        </Dialog>
+      )}
       {overlay === "view" && (
         <Dialog
           title="Perfil de consulta"
