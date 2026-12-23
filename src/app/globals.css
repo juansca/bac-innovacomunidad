@@ -68,3 +68,24 @@ textarea {
 .leaflet-container {
   font-family: var(--font-sans);
 }
+
+
+/* Paleta del observatorio, limitada al CRM. */
+.crm {
+  --color-verde-950: #0c3038;
+  --color-verde-900: #163b45;
+  --color-verde-800: #20525a;
+  --color-verde-700: #067c70;
+  --color-verde-500: #168e81;
+  --color-verde-200: #bedbd9;
+  --color-verde-100: #e3f2f0;
+  --color-verde-50: #f5fffb;
+  --color-crema-50: #f4f7f8;
+  --color-crema-100: #e8f6f4;
+  --color-crema-200: #dde6e9;
+  --color-crema-300: #bedbd9;
+  --color-tinta-900: #163b45;
+  --color-tinta-700: #526d76;
+  background: #f4f7f8;
+  color: #163b45;
+}
