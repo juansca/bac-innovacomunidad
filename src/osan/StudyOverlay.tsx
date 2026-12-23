@@ -115,7 +115,7 @@ export function StudyOverlay({ bases, owner, source = api, storageKey = defaultS
           {chosen && !options.some((v) => v.id === chosen.id) && <option value={chosen.id}>{chosen.label} (fuera del filtro)</option>}
           {options.map((v) => <option key={v.id} value={v.id}>{v.dimension} · {v.label}</option>)}
         </select>
-        <button type="button" className={s.upload} style={{ opacity: !chosen || !!already || prefs.layers.length >= 8 ? 0.5 : 1 }} disabled={!chosen || !!already || prefs.layers.length >= 8} onClick={() => addLayer(base)}>Agregar al mapa</button>
+        <button type="button" className={s.overlayAdd}  disabled={!chosen || !!already || prefs.layers.length >= 8} onClick={() => addLayer(base)}>Agregar al mapa</button>
         </fieldset>
         );
     })}
@@ -133,7 +133,7 @@ export function StudyOverlay({ bases, owner, source = api, storageKey = defaultS
       return (
         <section key={key}>
         <h3><label><input type="checkbox" checked={m.layer.visible} onChange={(e) => setVisibility(key, e.target.checked)} /> Capa {m.layer.number}: {m.base.name} · {m.variable.label}</label></h3>
-        <button type="button" className={s.chip} onClick={() => removeLayer(key)}>Quitar capa</button>
+        <button type="button" className={s.overlayRemove} onClick={() => removeLayer(key)}>Quitar capa</button>
           {m.layer.visible && batch.key !== batchKey && <p>Cargando capa…</p>}
           {m.layer.visible && m.result?.error && <p role="alert">{m.result.error}</p>}
           {m.layer.visible && m.result && !m.result.error && <>

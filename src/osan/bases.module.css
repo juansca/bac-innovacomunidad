@@ -137,3 +137,20 @@
 .grid .canvas :global(.leaflet-tooltip-pane) {
   z-index: 650;
 }
+
+.overlayAdd, .overlayRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #18565a;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.overlayAdd { justify-self: start; background: #18565a; color: #fff; }
+.overlayAdd:disabled { background: #e4ecea; border-color: #9bb3ae; color: #4c6666; cursor: not-allowed; }
+.overlayRemove { background: #fff; color: #18565a; }
+.overlayAdd:focus-visible, .overlayRemove:focus-visible { outline: 3px solid #e69b37; outline-offset: 2px; }
