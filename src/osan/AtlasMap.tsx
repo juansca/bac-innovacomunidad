@@ -283,7 +283,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
         const label =
           n === 1
             ? sites[0].name + " · " + sites[0].label
-            : (mixedSources ? `${atlasCount} comedores Atlas · ${studyCount} registros de estudio` : n + " " + noun) + " · " + (map.getZoom() < MAX ? "Acercar" : "Ver lista");
+            : (mixedSources ? `${atlasCount} comedores Atlas · ${studyCount} marcas de estudio` : n + " " + noun) + " · " + (map.getZoom() < MAX ? "Acercar" : "Ver lista");
         const face = document.createElement("span");
         face.className = compact ? css.face + " " + css.compact : css.face;
         face.style.width = face.style.height = size + "px";
