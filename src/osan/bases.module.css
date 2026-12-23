@@ -42,8 +42,8 @@
 }
 .chip[aria-pressed="true"],
 .upload {
-  background: var(--teal);
-  border-color: var(--teal);
+  background: var(--teal, #18565a);
+  border-color: var(--teal, #18565a);
   color: #fff;
 }
 .chip[aria-pressed="false"] {
