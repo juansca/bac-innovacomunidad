@@ -57,7 +57,7 @@ export function mapLayer(base: StudyBase, variable: Variable, layer: LayerSpec, 
   const { of, legend } = paint(variable.kind, valid);
   const points: StudyPoint[] = valid.map((r) => ({
     id: pointKey(base.id, variable.id, r.n),
-    name: `Capa ${layer.number} · Registro ${r.n}`,
+    name: `Capa ${layer.number} · Registro ${r.n + 1}`,
     lat: r.lat, lng: r.lng, color: of(r.value),
     label: r.value === null ? "Sin dato" : String(r.value),
     layer: layer.number,
