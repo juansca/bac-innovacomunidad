@@ -15,6 +15,7 @@ type Props = {
   colors?: readonly string[];
   wide?: boolean;
   noun?: string;
+  mixedSources?: boolean;
   selectedId: string | null;
   onSelect: (id: string) => void;
 };
@@ -117,7 +118,7 @@ function BasePicker({
   );
 }
 
-export function AtlasMap({ points, extent, colors, selectedId, onSelect, regional, wide, noun = "comedores" }: Props) {
+export function AtlasMap({ points, extent, colors, selectedId, onSelect, regional, wide, noun = "comedores", mixedSources = false }: Props) {
   const province = !!regional;
   const min = province || wide ? 4 : MIN;
   const max = province ? 12 : MAX;
@@ -277,10 +278,12 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
         const size = compact ? (map.getZoom() < 12 ? 9 : 12) : diameter(n);
         const length = compact ? size + 2 : Math.max(24, size);
         const position = map.unproject([x, y]);
+        const atlasCount = mixedSources ? sites.filter((site) => site.id.startsWith("atlas:")).length : 0;
+        const studyCount = mixedSources ? sites.filter((site) => site.id.startsWith("study:")).length : 0;
         const label =
           n === 1
             ? sites[0].name + " · " + sites[0].label
-            : n + " " + noun + " · " + (map.getZoom() < MAX ? "Acercar" : "Ver lista");
+            : (mixedSources ? `${atlasCount} comedores Atlas · ${studyCount} registros de estudio` : n + " " + noun) + " · " + (map.getZoom() < MAX ? "Acercar" : "Ver lista");
         const face = document.createElement("span");
         face.className = compact ? css.face + " " + css.compact : css.face;
         face.style.width = face.style.height = size + "px";
@@ -288,7 +291,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
         else {
           face.style.backgroundImage = ring(sites, colors ?? []);
           const count = document.createElement("b");
-          count.textContent = String(n);
+          count.textContent = mixedSources ? `${atlasCount}/${studyCount}` : String(n);
           face.appendChild(count);
         }
         if (n === 1 && !compact && sites[0].layer !== undefined) { const badge = document.createElement("b"); badge.textContent = String(sites[0].layer); face.appendChild(badge); }
@@ -336,7 +339,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
       map.off("moveend", focusVisible);
       layer.remove();
     };
-  }, [province, engine, extent, points, colors, selectedId, onSelect, grouped, noun]);
+  }, [province, engine, extent, points, colors, selectedId, onSelect, grouped, noun, mixedSources]);
 
   useEffect(() => {
     if (!engine || !base.url) return;
