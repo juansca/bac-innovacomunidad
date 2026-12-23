@@ -27,6 +27,9 @@ describe("study layer mapping", () => {
     expect(a.points).toHaveLength(2);
     expect(b.points).toHaveLength(2);
     expect(new Set([...a.points, ...b.points].map((p) => p.id)).size).toBe(4);
+    expect(a.points.map((p) => p.name)).toEqual(["Capa 1 · Registro 1", "Capa 1 · Registro 2"]);
+    expect(b.points.map((p) => p.name)).toEqual(["Capa 2 · Registro 1", "Capa 2 · Registro 2"]);
+    expect(a.points.map((p) => p.id)).toEqual(["1:7:0", "1:7:1"]);
     expect(a.points.map((p) => p.layer)).toEqual([1, 1]);
     expect(b.points.map((p) => p.layer)).toEqual([2, 2]);
     expect(a.legend.reduce((sum, item) => sum + item.n, 0)).toBe(2);
@@ -39,6 +42,7 @@ describe("study layer mapping", () => {
     expect(p.legend.find((item) => item.label === "Sin dato")?.n).toBe(1);
     const empty = paint("number", [{ n: 0, lat: 0, lng: 0, value: null }]);
     expect(empty.legend[0]?.n).toBe(1);
+    expect(paint("number", []).legend).toEqual([]);
   });
   it("groups the remaining categories and counts missing values", () => {
     const categories: StudyRow[] = Array.from({ length: 9 }, (_, n) => ({ n, lat: 0, lng: 0, value: `C${n}` }));
