@@ -291,6 +291,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
           count.textContent = String(n);
           face.appendChild(count);
         }
+        if (n === 1 && !compact && sites[0].layer !== undefined) { const badge = document.createElement("b"); badge.textContent = String(sites[0].layer); face.appendChild(badge); }
         const marker = L.marker(position, {
           icon: L.divIcon({ html: face, className: css.pin, iconSize: [length, length] }),
           riseOnHover: true,
