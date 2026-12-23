@@ -89,3 +89,10 @@ textarea {
   background: #f4f7f8;
   color: #163b45;
 }
+
+.crm { background: linear-gradient(115deg, rgba(15, 57, 65, .74), rgba(20, 74, 72, .48)), url("/sierras.webp") center / cover fixed; }
+.crm #contenido, .crm nav[aria-label="Secciones"] > ul { background: rgba(247, 252, 251, .90); border: 1px solid rgba(255, 255, 255, .68); border-radius: 18px; box-shadow: 0 12px 36px rgba(10, 47, 51, .18); }
+.crm #contenido { padding: 24px; }
+.crm nav[aria-label="Secciones"] > ul { padding: 12px; }
+.crm #contenido button, .crm #contenido a.inline-flex { border: 1px solid currentColor; border-radius: 10px; }
+@media (max-width: 767px) { .crm #contenido { padding: 16px 16px 5rem; } }
