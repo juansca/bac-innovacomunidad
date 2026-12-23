@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AtlasMap } from "./AtlasMap";
+import { StudyOverlay } from "./StudyOverlay";
 import type { Variable } from "./bases";
 import { api, useSession } from "./session";
 import a from "./atlas.module.css";
@@ -48,11 +49,13 @@ export function paint(kind: Variable["kind"], rows: readonly Row[]) {
   };
 }
 
-export function Bases({ signIn }: { signIn: () => void }) {
+export function Bases({ signIn }: { signIn: () => void }) { const { me, ready } = useSession(); return <BasesContent key={ready ? (me?.email ?? "anonymous") : "locked"} signIn={signIn} />; }
+function BasesContent({ signIn }: { signIn: () => void }) {
   const { me, ready, may } = useSession();
   const load = may("cargar");
   const [bases, setBases] = useState<Base[]>();
   const [error, setError] = useState("");
+  const [overlay, setOverlay] = useState(true);
   const [busy, setBusy] = useState(false);
   const [baseId, setBaseId] = useState<number>();
   const [variableId, setVariableId] = useState(0);
@@ -84,7 +87,7 @@ export function Bases({ signIn }: { signIn: () => void }) {
     if (ready) refresh();
   }, [ready, refresh]);
   useEffect(() => {
-    if (!base || !variable) return;
+    if (overlay || !base || !variable) return;
     let stale = false;
     api(`/bases?base=${base.id}&variable=${variable.id}`)
       .then((data) => stale || setRows(data))
@@ -92,9 +95,9 @@ export function Bases({ signIn }: { signIn: () => void }) {
     return () => {
       stale = true;
     };
-  }, [base, variable]);
+  }, [base, variable, overlay]);
   useEffect(() => {
-    if (!base || selected === null) return;
+    if (overlay || !base || selected === null) return;
     let stale = false;
     api(`/bases?base=${base.id}&point=${selected}`)
       .then((data) => stale || setFacts(data))
@@ -102,7 +105,7 @@ export function Bases({ signIn }: { signIn: () => void }) {
     return () => {
       stale = true;
     };
-  }, [base, selected]);
+  }, [base, selected, overlay]);
 
   const { points, legend, colors } = useMemo(() => {
     const { of, legend } = paint(variable?.kind ?? "category", variable ? rows : []);
@@ -186,7 +189,9 @@ export function Bases({ signIn }: { signIn: () => void }) {
       )}
       {error && <p className={s.error} role="alert">{error}</p>}
       {ready && bases && !bases.length && <p className={s.note}>Todavía no hay bases cargadas.</p>}
-      {ready && base && (
+        {ready && me && bases && bases.length > 0 && <input type="button" className={s.upload} onClick={() => setOverlay((v) => !v)} value={overlay ? "Vista individual" : "Vista de capas"} />}
+        {ready && me && bases && overlay && <StudyOverlay owner={me.email} bases={bases} />}
+        {ready && base && !overlay && (
         <>
           <div className={s.row} role="group" aria-label="Bases cargadas">
             {bases!.map((b) => (
