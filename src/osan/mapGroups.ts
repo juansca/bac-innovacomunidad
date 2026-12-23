@@ -5,6 +5,7 @@ export type AtlasPoint = {
   lng: number;
   color: string;
   label: string;
+  layer?: number;
 };
 
 export type Group = { x: number; y: number; sites: AtlasPoint[] };
