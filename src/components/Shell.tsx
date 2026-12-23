@@ -8,6 +8,8 @@ import { ROLE_NAME, ROLES, canView, type Section } from "@/domain/permissions";
 import { formatLongDate } from "@/domain/labels";
 import type { Role } from "@/domain/types";
 import { Button, cx } from "./ui";
+import Image from "next/image";
+import { Partners } from "@/osan/AtlasAudience";
 
 const SECTIONS: { href: string; text: string; short?: string; section?: Section }[] = [
   { href: "/", text: "Inicio", short: "Inicio" },
@@ -61,16 +63,14 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="crm flex min-h-screen flex-col">
       <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
         Saltar al contenido
       </a>
       <header className="sticky top-0 z-40 border-b border-verde-800 bg-verde-900 text-white">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2">
           <Link href="/" className="flex min-w-0 items-center gap-2 font-bold leading-tight">
-            <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-crema-100 text-verde-900">
-              ◍
-            </span>
+            <Image unoptimized src="/banco.png" width={100} height={28} alt="" className="h-9 w-24 shrink-0 rounded-md bg-white p-1 object-contain xl:hidden" />
             <span className="min-w-0">
               <span className="block truncate text-[15px]">Banco de Alimentos Córdoba</span>
               <span className="block truncate text-xs font-normal text-verde-200">
@@ -78,6 +78,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </span>
             </span>
           </Link>
+          <div className="hidden xl:block"><Partners /></div>
           <div className="ml-auto hidden items-center gap-3 md:flex">
             <span className="text-sm text-verde-200">Hoy en la demo: {formatLongDate(state.today)}</span>
             <label className="flex items-center gap-2 text-sm">
