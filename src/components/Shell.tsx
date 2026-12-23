@@ -98,6 +98,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         {menuOpen && (
           <div id="menu-movil" className="border-t border-verde-800 bg-verde-900 px-4 py-3 md:hidden">
+            <div className="mb-3"><Partners /></div>
             <p className="mb-2 text-sm text-verde-200">Hoy en la demo: {formatLongDate(state.today)}</p>
             <label className="mb-3 block text-sm">
               <span className="text-verde-200">Rol de la demo</span>
