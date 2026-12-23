@@ -190,7 +190,7 @@ function BasesContent({ signIn }: { signIn: () => void }) {
       {error && <p className={s.error} role="alert">{error}</p>}
       {ready && bases && !bases.length && <p className={s.note}>Todavía no hay bases cargadas.</p>}
         {ready && me && bases && bases.length > 0 && <input type="button" className={s.upload} onClick={() => setOverlay((v) => !v)} value={overlay ? "Vista individual" : "Vista de capas"} />}
-        {ready && me && bases && overlay && <StudyOverlay owner={me.email} bases={bases} />}
+        {ready && me && bases && bases.length > 0 && overlay && <StudyOverlay owner={me.email} bases={bases} />}
         {ready && base && !overlay && (
         <>
           <div className={s.row} role="group" aria-label="Bases cargadas">
