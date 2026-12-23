@@ -138,17 +138,17 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
           {m.layer.visible && m.result && !m.result.error && <>
           <p>{m.points.length} registros geolocalizados en esta capa</p>
           <ul className={s.legend}>{m.legend.filter((item) => item.n > 0).map((item) => <li key={item.label}><i style={{ background: item.color }} /> {item.label} <span>{item.n}</span></li>)}</ul>
-          </>>}
+          </>}
         </section>
         );
     })}
       {selectedMap && parsed && <>
       <h2>Capa {selectedMap.layer.number} · {selectedMap.base.name} · Registro {parsed.row + 1}</h2>
         {details.id !== detailToken ? <p>Cargando ficha…</p> : details.error ? <p role="alert">{details.error}</p> : <ul>{details.facts.filter((f) => !((prefs.choices[selectedMap.base.id] ?? blankChoice()).hidden.includes(f.dimension))).map((f, i) => <li key={i}><strong>{f.label}:</strong> {f.value == null ? "Sin dato" : String(f.value)}</li>)}</ul>}
-      </>>}
+      </>}
     </aside>
     </div>
     </section>
     );
 }
-</></></p>
+</></></p
