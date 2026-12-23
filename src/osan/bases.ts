@@ -230,3 +230,21 @@ export async function removeBase(db: Db, who: Member, base: unknown) {
     [whole(base), who.id, who.email],
   );
 }
+// Public reader helpers. The caller must enforce an explicit publication allowlist.
+export async function publicLayer(db: Db, base: number, variable: number) {
+  const v = whole(variable);
+  const { rows } = await db.query("SELECT n, key, data FROM osan_points WHERE base = $1::int ORDER BY n", [whole(base)]);
+  return rows.map(({ n, key, data }) => {
+    const { lat, lng, vals } = unseal(key, data, String(n)) as Point;
+    return { n: n as number, lat, lng, value: vals[v] ?? null };
+  });
+}
+export async function publicDetail(db: Db, base: number, n: number) {
+  const at = whole(n);
+  const { rows } = await db.query("SELECT b.key AS base_key, b.variables, p.key, p.data FROM osan_points p JOIN osan_bases b ON b.id = p.base WHERE p.base = $1::int AND p.n = $2::int", [whole(base), at]);
+  if (!rows[0]) throw new InputError("Registro inexistente.");
+  const { vals } = unseal(rows[0].key, rows[0].data, String(at)) as Point;
+  return (unseal(rows[0].base_key, rows[0].variables, "variables") as Variable[])
+  .map((v) => ({ label: v.label, dimension: v.dimension, value: vals[v.id] }))
+  .filter((v) => v.value !== null);
+}
