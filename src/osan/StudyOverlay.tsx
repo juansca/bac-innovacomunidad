@@ -9,10 +9,10 @@ type Choice = { search: string; hidden: string[]; variableId: number | null };
 type Prefs = { owner: string; choices: Record<string, Choice>; layers: LayerSpec[]; next: number };
 type Result = { rows: StudyRow[]; error?: string };
 type Fact = { label: string; dimension: string; value: string | number | null };
-const storageKey = "osan-study-overlay-v1";
+const defaultStorageKey = "osan-study-overlay-v1";
 const blankChoice = (): Choice => ({ search: "", hidden: [], variableId: null });
 const blankPrefs = (owner: string): Prefs => ({ owner, choices: {}, layers: [], next: 1 });
-function readPrefs(owner: string, bases: StudyBase[]): Prefs {
+function readPrefs(owner: string, bases: StudyBase[], storageKey: string): Prefs {
   try {
     const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
     if (!raw || raw.owner !== owner) return blankPrefs(owner);
@@ -34,14 +34,14 @@ function readPrefs(owner: string, bases: StudyBase[]): Prefs {
     return { owner, choices, layers, next: Math.max(1, ...layers.map((l) => l.number + 1)) };
   } catch { return blankPrefs(owner); }
 }
-export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: string }) {
+export function StudyOverlay({ bases, owner, source = api, storageKey = defaultStorageKey }: { bases: StudyBase[]; owner: string; source?: (path: string) => Promise<unknown>; storageKey?: string }) {
   const [prefs, setPrefs] = useState<Prefs>(() => blankPrefs(owner));
-  const [loaded, setLoaded] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<{ owner: string; storageKey: string; bases: StudyBase[] } | null>(null); const loaded = loadedFor?.owner === owner && loadedFor?.storageKey === storageKey && loadedFor?.bases === bases;
   const [selected, setSelected] = useState<string | null>(null);
   const [batch, setBatch] = useState<{ key: string; results: Record<string, Result> }>({ key: "", results: {} });
   const [details, setDetails] = useState<{ id: string; facts: Fact[]; error?: string }>({ id: "", facts: [] });
-  useEffect(() => { setPrefs(readPrefs(owner, bases)); setLoaded(true); setSelected(null); }, [owner, bases]);
-  useEffect(() => { if (loaded && prefs.owner === owner) { try { sessionStorage.setItem(storageKey, JSON.stringify(prefs)); } catch {} } }, [loaded, owner, prefs]);
+  useEffect(() => { setPrefs(readPrefs(owner, bases, storageKey)); setLoadedFor({ owner, storageKey, bases }); setSelected(null); }, [owner, bases, storageKey]);
+  useEffect(() => { if (loaded && prefs.owner === owner) { try { sessionStorage.setItem(storageKey, JSON.stringify(prefs)); } catch {} } }, [loaded, owner, prefs, storageKey]);
   const valid = useMemo(() => prefs.layers.flatMap((layer) => { const base = bases.find((b) => b.id === layer.baseId); const variable = base?.variables.find((v) => v.id === layer.variableId); return base && variable ? [{ layer, base, variable }] : []; }), [bases, prefs.layers]);
   const batchKey = JSON.stringify([owner, valid.filter(({ layer }) => layer.visible).map(({ layer }) => [layer.baseId, layer.variableId, layer.number])]);
   useEffect(() => {
@@ -51,14 +51,14 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
     Promise.all(active.map(async ({ layer }) => {
       const key = layerKey(layer.baseId, layer.variableId);
       try {
-        const data: unknown = await api(`/bases?base=${layer.baseId}&variable=${layer.variableId}`);
+        const data: unknown = await source(`/bases?base=${layer.baseId}&variable=${layer.variableId}`);
         if (!Array.isArray(data)) throw new Error("Respuesta inválida");
         const rows: StudyRow[] = data.filter((r) => r && typeof r === "object");
         return [key, { rows }] as const;
       } catch (e) { return [key, { rows: [], error: e instanceof Error ? e.message : "No se pudo cargar" }] as const; }
     })).then((entries) => { if (!stale) setBatch({ key: batchKey, results: Object.fromEntries(entries) }); });
     return () => { stale = true; };
-  }, [batchKey, loaded, owner, prefs.owner, valid]);
+  }, [batchKey, loaded, owner, prefs.owner, valid, source]);
   const maps = useMemo(() => valid.map(({ layer, base, variable }) => { const result = loaded && prefs.owner === owner && batch.key === batchKey && layer.visible ? batch.results[layerKey(layer.baseId, layer.variableId)] : undefined; return { layer, base, variable, result, ...mapLayer(base, variable, layer, result?.rows ?? []) }; }), [valid, loaded, prefs.owner, owner, batch, batchKey]);
   const points = useMemo(() => maps.flatMap((m) => m.layer.visible ? m.points : []), [maps]);
   const colors = useMemo(() => [...new Set(maps.flatMap((m) => m.layer.visible ? m.legend.map((item) => item.color) : []))], [maps]);
@@ -73,9 +73,9 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
     if (!detailToken) return;
     const parsed = parsePointKey(detailToken); if (!parsed) return;
     let stale = false;
-    api(`/bases?base=${parsed.baseId}&point=${parsed.row}`).then((data) => { if (!stale) setDetails({ id: detailToken, facts: Array.isArray(data) ? data : [], error: Array.isArray(data) ? undefined : "Respuesta inválida" }); }).catch((e) => { if (!stale) setDetails({ id: detailToken, facts: [], error: e instanceof Error ? e.message : "No se pudo cargar" }); });
+    source(`/bases?base=${parsed.baseId}&point=${parsed.row}`).then((data) => { if (!stale) setDetails({ id: detailToken, facts: Array.isArray(data) ? data : [], error: Array.isArray(data) ? undefined : "Respuesta inválida" }); }).catch((e) => { if (!stale) setDetails({ id: detailToken, facts: [], error: e instanceof Error ? e.message : "No se pudo cargar" }); });
     return () => { stale = true; };
-  }, [detailToken]);
+  }, [detailToken, source]);
   const select = useCallback((id: string) => { setDetails({ id: "", facts: [] }); setSelected((now) => now === id ? null : id); }, []);
   const changeChoice = (baseId: number, patch: Partial<Choice>) => setPrefs((p) => ({ ...p, choices: { ...p.choices, [baseId]: { ...(p.choices[baseId] ?? blankChoice()), ...patch } } }));
   const toggleDimension = (baseId: number, dimension: string) => setPrefs((p) => { const c = p.choices[baseId] ?? blankChoice(); const hidden = c.hidden.includes(dimension) ? c.hidden.filter((d) => d !== dimension) : [...c.hidden, dimension]; return { ...p, choices: { ...p.choices, [baseId]: { ...c, hidden } } }; });
