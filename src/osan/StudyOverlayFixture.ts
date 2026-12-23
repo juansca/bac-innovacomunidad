@@ -7,10 +7,10 @@ export const fixtureBases: StudyBase[] = [
   ];
 
 const rows: Record<string, StudyRow[]> = {
-  "1:7": [{ n: 1, lat: 0, lng: 0, value: 1 }, { n: 2, lat: 0, lng: 0.08, value: 9 }, { n: 3, lat: 0.08, lng: 0.04, value: null }],
-  "2:8": [{ n: 1, lat: 0, lng: 0, value: "A" }, { n: 2, lat: -0.08, lng: -0.04, value: "B" }, { n: 3, lat: 0.04, lng: 0.08, value: "A" }],
-  "1:9": [{ n: 1, lat: 0, lng: 0, value: "X" }],
-  "2:10": [{ n: 1, lat: 0, lng: 0, value: 3 }],
+  "1:7": [{ n: 1, lat: -31.4, lng: -64.18, value: 1 }, { n: 2, lat: -31.4, lng: -64.1, value: 9 }, { n: 3, lat: -31.32, lng: -64.18, value: null }],
+  "2:8": [{ n: 1, lat: -31.4, lng: -64.18, value: "A" }, { n: 2, lat: -31.48, lng: -64.22, value: "B" }, { n: 3, lat: -31.36, lng: -64.14, value: "A" }],
+  "1:9": [{ n: 1, lat: -31.4, lng: -64.18, value: "X" }],
+  "2:10": [{ n: 1, lat: -31.4, lng: -64.18, value: 3 }],
 };
 
 export async function api(path: string): Promise<unknown> {
