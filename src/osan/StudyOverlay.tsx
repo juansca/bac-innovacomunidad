@@ -151,4 +151,4 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
     </section>
     );
 }
-</></></p
+
