@@ -5,6 +5,7 @@ import { api } from "./session";
 import { layerKey, mapLayer, parsePointKey } from "./studyLayers";
 import type { LayerSpec, StudyBase, StudyRow } from "./studyLayers";
 import s from "./bases.module.css";
+export type StudyMapState = { points: readonly import("./mapGroups").AtlasPoint[]; extent: readonly import("./mapGroups").AtlasPoint[]; colors: readonly string[]; selectedId: string | null; onSelect: (id: string) => void; clearSelection: () => void };
 type Choice = { search: string; hidden: string[]; variableId: number | null };
 type Prefs = { owner: string; choices: Record<string, Choice>; layers: LayerSpec[]; next: number };
 type Result = { rows: StudyRow[]; error?: string };
@@ -34,7 +35,7 @@ function readPrefs(owner: string, bases: StudyBase[], storageKey: string): Prefs
     return { owner, choices, layers, next: Math.max(1, ...layers.map((l) => l.number + 1)) };
   } catch { return blankPrefs(owner); }
 }
-export function StudyOverlay({ bases, owner, source = api, storageKey = defaultStorageKey }: { bases: StudyBase[]; owner: string; source?: (path: string) => Promise<unknown>; storageKey?: string }) {
+export function StudyOverlay({ bases, owner, source = api, storageKey = defaultStorageKey, renderMap }: { bases: StudyBase[]; owner: string; source?: (path: string) => Promise<unknown>; storageKey?: string; renderMap?: (state: StudyMapState) => import("react").ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(() => blankPrefs(owner));
   const [loadedFor, setLoadedFor] = useState<{ owner: string; storageKey: string; bases: StudyBase[] } | null>(null); const loaded = loadedFor?.owner === owner && loadedFor?.storageKey === storageKey && loadedFor?.bases === bases;
   const [selected, setSelected] = useState<string | null>(null);
@@ -119,10 +120,10 @@ export function StudyOverlay({ bases, owner, source = api, storageKey = defaultS
         );
     })}
     </div>
-    <div className={s.grid}>
-    <div className={s.canvas}>
-    <AtlasMap wide noun="registros" points={points} extent={extent} colors={colors} selectedId={detailToken} onSelect={select} />
-<p>Al acercar el mapa, el número de un punto individual identifica la capa. Los grupos cuentan registros, no hogares únicos; pueden combinar capas. Consulte cada leyenda por separado.</p>
+    <div className={renderMap ? undefined : s.grid}>
+    <div className={renderMap ? undefined : s.canvas}>
+      {renderMap ? renderMap({ points, extent, colors, selectedId: detailToken, onSelect: select, clearSelection: () => setSelected(null) }) : <AtlasMap wide noun="registros" points={points} extent={extent} colors={colors} selectedId={detailToken} onSelect={select} />}
+<p>Al acercar el mapa, el número de un punto de estudio identifica la capa. {renderMap ? "En los grupos, los números son comedores Atlas / marcas de estudio; una misma ficha puede aportar una marca por cada capa en la que aparece. Los registros no son hogares únicos y pueden combinar capas." : "Los grupos cuentan registros, no hogares únicos; pueden combinar capas."} Consulte cada leyenda por separado.</p>
     </div>
     <aside className={s.side}>
     <h2>Capas</h2>
