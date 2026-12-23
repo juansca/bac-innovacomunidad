@@ -102,8 +102,8 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
       const chosen = base.variables.find((v) => v.id === choice.variableId);
       const already = chosen && prefs.layers.some((l) => l.baseId === base.id && l.variableId === chosen.id);
       return (
-        <fieldset key={base.id} style={{ flex: "1 1 280px", minWidth: 0 }}>
-        <legend>{base.name}</legend>
+        <fieldset key={base.id} className={s.controls} style={{ flex: "1 1 280px", minWidth: 0 }}>
+        <legend style={{ fontWeight: 700, maxWidth: "100%", overflowWrap: "anywhere" }}>{base.name}</legend>
         <input type="search" aria-label={`Buscar variable en ${base.name}`} placeholder="Buscar variable" value={choice.search} onChange={(e) => changeChoice(base.id, { search: e.target.value })} />
         <details>
         <summary>Dimensiones del catálogo y la ficha</summary>
@@ -114,7 +114,7 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
           {chosen && !options.some((v) => v.id === chosen.id) && <option value={chosen.id}>{chosen.label} (fuera del filtro)</option>}
           {options.map((v) => <option key={v.id} value={v.id}>{v.dimension} · {v.label}</option>)}
         </select>
-        <button type="button" disabled={!chosen || !!already || prefs.layers.length >= 8} onClick={() => addLayer(base)}>Agregar al mapa</button>
+        <button type="button" className={s.upload} style={{ opacity: !chosen || !!already || prefs.layers.length >= 8 ? 0.5 : 1 }} disabled={!chosen || !!already || prefs.layers.length >= 8} onClick={() => addLayer(base)}>Agregar al mapa</button>
         </fieldset>
         );
     })}
@@ -132,7 +132,7 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
       return (
         <section key={key}>
         <h3><label><input type="checkbox" checked={m.layer.visible} onChange={(e) => setVisibility(key, e.target.checked)} /> Capa {m.layer.number}: {m.base.name} · {m.variable.label}</label></h3>
-        <button type="button" onClick={() => removeLayer(key)}>Quitar capa</button>
+        <button type="button" className={s.chip} onClick={() => removeLayer(key)}>Quitar capa</button>
           {m.layer.visible && batch.key !== batchKey && <p>Cargando capa…</p>}
           {m.layer.visible && m.result?.error && <p role="alert">{m.result.error}</p>}
           {m.layer.visible && m.result && !m.result.error && <>
