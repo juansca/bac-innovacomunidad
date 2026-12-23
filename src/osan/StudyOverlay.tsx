@@ -123,7 +123,7 @@ export function StudyOverlay({ bases, owner, source = api, storageKey = defaultS
     <div className={renderMap ? undefined : s.grid}>
     <div className={renderMap ? undefined : s.canvas}>
       {renderMap ? renderMap({ points, extent, colors, selectedId: detailToken, onSelect: select, clearSelection: () => setSelected(null) }) : <AtlasMap wide noun="registros" points={points} extent={extent} colors={colors} selectedId={detailToken} onSelect={select} />}
-<p>Al acercar el mapa, el número de un punto de estudio identifica la capa. {renderMap ? "En los grupos, los números son comedores Atlas / registros de estudio. Los registros no son hogares únicos y pueden combinar capas." : "Los grupos cuentan registros, no hogares únicos; pueden combinar capas."} Consulte cada leyenda por separado.</p>
+<p>Al acercar el mapa, el número de un punto de estudio identifica la capa. {renderMap ? "En los grupos, los números son comedores Atlas / marcas de estudio; una misma ficha puede aportar una marca por cada capa en la que aparece. Los registros no son hogares únicos y pueden combinar capas." : "Los grupos cuentan registros, no hogares únicos; pueden combinar capas."} Consulte cada leyenda por separado.</p>
     </div>
     <aside className={s.side}>
     <h2>Capas</h2>
