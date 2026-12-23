@@ -1,6 +1,6 @@
 import type { StudyBase } from "./studyLayers";
 // No bases are published without an explicit approved list.
-export const PUBLIC_STUDY_BASE_IDS: readonly number[] = [];
+export const PUBLIC_STUDY_BASE_IDS: readonly number[] = [2, 3];
 export type PublicStudyReader = { list: () => Promise<StudyBase[]>; layer: (base: number, variable: number) => Promise<unknown>; detail: (base: number, point: number) => Promise<unknown> };
 export type PublicStudyResult = { status: 200; data: unknown } | { status: 400 | 404 };
 const parseId = (value: string | null): number | null => {
