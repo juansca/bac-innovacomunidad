@@ -234,7 +234,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
   }, [engine, regional, base, selectedId, onSelect]);
 
   useEffect(() => {
-    if (!engine || province) return;
+    console.info("atlas-debug effect", !!engine, province, points.length, extent.length); if (!engine || province) return;
     const { map, L } = engine;
     const geometry = extent
       .map((p) => `${p.id},${p.lat},${p.lng}`)
@@ -322,7 +322,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
       }
       focusVisible();
     };
-    draw();
+    draw(); console.info("atlas-debug drawn", groups().length, layer.getLayers().length);
     map.on("zoomend", draw);
     map.on("moveend", focusVisible);
     const observer = new ResizeObserver(() => {
