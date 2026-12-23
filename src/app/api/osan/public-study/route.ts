@@ -7,8 +7,8 @@ import { PUBLIC_STUDY_BASE_IDS, readPublicStudy } from "@/osan/publicStudyServic
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
-// Disabled until separately approved.
-const PUBLIC_STUDY_ENABLED = false;
+// Public study access for explicitly allowed bases.
+const PUBLIC_STUDY_ENABLED = true;
 export async function GET(req: NextRequest) {
   if (!PUBLIC_STUDY_ENABLED) return NextResponse.json({ error: "No disponible" }, { status: 404, headers });
   try {
