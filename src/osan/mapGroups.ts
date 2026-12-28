@@ -6,6 +6,8 @@ export type AtlasPoint = {
   color: string;
   label: string;
   layer?: number;
+  // Metres. When set, the position was moved and the real one is somewhere within this distance.
+  radius?: number;
 };
 
 export type Group = { x: number; y: number; sites: AtlasPoint[] };

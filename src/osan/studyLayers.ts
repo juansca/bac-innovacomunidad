@@ -1,7 +1,8 @@
 import type { Variable } from "./bases";
 import type { AtlasPoint } from "./mapGroups";
 export type StudyBase = { id: number; name: string; total: number; located: number; variables: Variable[] };
-export type StudyRow = { n: number; lat: number; lng: number; value: string | number | null };
+// `radius` (metres) comes with public rows: the position was moved and the home is within that distance.
+export type StudyRow = { n: number; lat: number; lng: number; value: string | number | null; radius?: number };
 export type LayerSpec = { baseId: number; variableId: number; number: number; visible: boolean };
 export type LegendItem = { color: string; label: string; n: number };
 export const layerKey = (baseId: number, variableId: number) => `${baseId}:${variableId}`;
@@ -61,6 +62,7 @@ export function mapLayer(base: StudyBase, variable: Variable, layer: LayerSpec, 
     lat: r.lat, lng: r.lng, color: of(r.value),
     label: r.value === null ? "Sin dato" : String(r.value),
     layer: layer.number,
+    radius: r.radius,
   }));
   return { points, legend };
 }

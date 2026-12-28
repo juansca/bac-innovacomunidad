@@ -4,14 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AtlasMap } from "./AtlasMap";
 import { StudyOverlay } from "./StudyOverlay";
 import type { Variable } from "./bases";
-import { api, useSession } from "./session";
+import { api, send, useSession } from "./session";
 import a from "./atlas.module.css";
 import s from "./bases.module.css";
 
 // The real study data: reading the bases and, with permission, loading them. Signing in
 // and managing access live elsewhere (session.tsx, UsersView.tsx).
 
-type Base = { id: number; name: string; at: string; total: number; located: number; variables: Variable[] };
+type Base = { id: number; name: string; at: string; total: number; located: number; variables: Variable[]; published: number[] };
 type Value = string | number | null;
 type Row = { n: number; lat: number; lng: number; value: Value };
 type Fact = { label: string; dimension: string; value: Value };
@@ -47,6 +47,58 @@ export function paint(kind: Variable["kind"], rows: readonly Row[]) {
       { color: EMPTY, label: "Sin dato" },
     ].map((l) => ({ ...l, n: count(l.color, of) })),
   };
+}
+
+// The admin marks, one by one, the variables the open view shows. Nothing is public until saved here.
+function Publish({ base, onSaved }: { base: Base; onSaved: () => void }) {
+  const [chosen, setChosen] = useState(base.published);
+  const [state, setState] = useState("");
+  const changed = chosen.length !== base.published.length || chosen.some((id) => !base.published.includes(id));
+  async function save() {
+    const ask = chosen.length
+      ? `¿Publicar ${chosen.length} variables de «${base.name}»? Cualquier persona podrá verlas sin iniciar sesión.`
+      : `¿Dejar de publicar «${base.name}»?`;
+    if (!confirm(ask)) return;
+    setState("Guardando…");
+    try {
+      await api("/bases?base=" + base.id, send("PUT", chosen));
+      setState("");
+      onSaved();
+    } catch (e) {
+      setState((e as Error).message);
+    }
+  }
+  return (
+    <details className={s.controls}>
+      <summary>
+        Vista pública · {base.name} ·{" "}
+        {base.published.length ? `${base.published.length} de ${base.variables.length} variables publicadas` : "sin publicar"}
+      </summary>
+      <p className={s.note}>
+        Solo las variables marcadas se ven en la vista pública, sin iniciar sesión y con cada punto corrido de su
+        ubicación, más lejos donde hay menos registros. Sin ninguna marcada, la base no se publica.
+      </p>
+      {[...new Set(base.variables.map((v) => v.dimension))].map((d) => (
+        <fieldset key={d}>
+          <legend>{d}</legend>
+          {base.variables.filter((v) => v.dimension === d).map((v) => (
+            <label key={v.id} style={{ display: "block" }}>
+              <input
+                type="checkbox"
+                checked={chosen.includes(v.id)}
+                onChange={() => setChosen(chosen.includes(v.id) ? chosen.filter((id) => id !== v.id) : [...chosen, v.id])}
+              />{" "}
+              {v.label}
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <div className={s.row}>
+        <button className={s.upload} disabled={!changed} onClick={save}>Guardar publicación</button>
+        {state && <span className={s.note} role="status">{state}</span>}
+      </div>
+    </details>
+  );
 }
 
 export function Bases({ signIn }: { signIn: () => void }) { const { me, ready } = useSession(); return <BasesContent key={ready ? (me?.email ?? "anonymous") : "locked"} signIn={signIn} />; }
@@ -189,6 +241,7 @@ function BasesContent({ signIn }: { signIn: () => void }) {
       )}
       {error && <p className={s.error} role="alert">{error}</p>}
       {ready && bases && !bases.length && <p className={s.note}>Todavía no hay bases cargadas.</p>}
+      {may("publicar") && bases?.map((b) => <Publish key={b.id} base={b} onSaved={refresh} />)}
         {ready && me && bases && bases.length > 0 && <input type="button" className={s.upload} onClick={() => setOverlay((v) => !v)} value={overlay ? "Vista individual" : "Vista de capas"} />}
         {ready && me && bases && bases.length > 0 && overlay && <StudyOverlay owner={me.email} bases={bases} />}
         {ready && base && !overlay && (

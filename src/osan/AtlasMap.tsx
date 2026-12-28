@@ -271,6 +271,9 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
     };
     const draw = () => {
       layer.clearLayers();
+      for (const p of points) {
+        if (p.radius! > 0) L.circle([p.lat, p.lng], { radius: p.radius!, interactive: false, weight: 1, color: "#426573", opacity: 0.5, fill: false }).addTo(layer);
+      }
       for (const { x, y, sites } of groups()) {
         const n = sites.length,
           active = sites.some((site) => site.id === selectedId);
