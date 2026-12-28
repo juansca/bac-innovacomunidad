@@ -74,8 +74,11 @@ function Filter({
 
 const latest = atlasWaves.length - 1;
 
-export function Atlas({ view, area, study }: { view: Audience; area: Area; study?: import("./StudyOverlay").StudyMapState }) {
-  const bank = view === "banco-demo";
+// `published` replaces the simulated Atlas: the page keeps the header, the study bases and
+// the access management, and shows that content in place of every simulated section.
+export function Atlas({ view, area: asked, study, published }: { view: Audience; area: Area; study?: import("./StudyOverlay").StudyMapState; published?: import("react").ReactNode }) {
+  const area: Area = published && asked !== "bases" && asked !== "usuarios" ? "actual" : asked;
+  const bank = !published && view === "banco-demo";
   const history = area === "historia";
   const cross = area === "cruces";
   const model = area === "modelado";
@@ -194,7 +197,7 @@ export function Atlas({ view, area, study }: { view: Audience; area: Area; study
         </div>
         <Partners />
         <nav aria-label="Observatorio">
-          {(Object.keys(sections) as (keyof typeof sections)[]).map((tab) => (
+          {(Object.keys(sections) as (keyof typeof sections)[]).filter((tab) => !published || tab === "actual" || tab === "bases").map((tab) => (
             <a
               key={tab}
               href={path(view, tab)}
@@ -205,13 +208,15 @@ export function Atlas({ view, area, study }: { view: Audience; area: Area; study
               }}
             >
               <Icon name={sections[tab][1]} />
-              {sections[tab][0]}
+              {published && tab === "actual" ? "Mapa público" : sections[tab][0]}
             </a>
           ))}
         </nav>
-        <button className={s.audience} aria-label="Elegir perfil de consulta" onClick={() => open("view")}>
-          {views[view][0]} <Icon name="down" size={15} />
-        </button>
+        {!published && (
+          <button className={s.audience} aria-label="Elegir perfil de consulta" onClick={() => open("view")}>
+            {views[view][0]} <Icon name="down" size={15} />
+          </button>
+        )}
         {session.may("administrar") && (
           <a className={s.audience} href={path(view, "usuarios")} aria-current={area === "usuarios" ? "page" : undefined}>
             Usuarios
@@ -226,6 +231,21 @@ export function Atlas({ view, area, study }: { view: Audience; area: Area; study
           <Bases signIn={() => open("signin")} />
         ) : area === "usuarios" ? (
           <Users />
+        ) : published ? (
+          <>
+            <header className={s.tools}>
+              <div>
+                <div className={s.location}>Gran Córdoba · Argentina</div>
+                <h1>
+                  Estudio
+                  <span>Datos reales · posiciones corridas</span>
+                </h1>
+              </div>
+            </header>
+            <section className={s.panel + " " + b.body} aria-label="Estudio publicado">
+              {published}
+            </section>
+          </>
         ) : (
           <>
         <header className={s.tools}>
@@ -415,10 +435,12 @@ export function Atlas({ view, area, study }: { view: Audience; area: Area; study
         )}
         <footer>
           <span>Observatorio de Seguridad Alimentaria y Nutricional</span>
-          <button onClick={() => open("method")}>
-            <Icon name="info" size={16} />
-            Método y fuentes
-          </button>
+          {!published && (
+            <button onClick={() => open("method")}>
+              <Icon name="info" size={16} />
+              Método y fuentes
+            </button>
+          )}
           {history && (
             <button onClick={() => open("series")}>
               <Icon name="trends" size={16} />
@@ -426,7 +448,7 @@ export function Atlas({ view, area, study }: { view: Audience; area: Area; study
             </button>
           )}
           {bank && <a href="#carga">Carga de prueba</a>}
-          {!model && area !== "bases" && area !== "usuarios" && (
+          {!model && !published && area !== "bases" && area !== "usuarios" && (
             <button onClick={() => open("find")}>
               <Icon name="matrix" size={16} />
               Ver comedores en tabla
@@ -438,7 +460,7 @@ export function Atlas({ view, area, study }: { view: Audience; area: Area; study
       {overlay === "signin" && (
         <Dialog
           title="Ingresar"
-          caption="El acceso es por invitación. Los datos ficticios del Observatorio no lo necesitan."
+          caption={"El acceso es por invitación. Los datos " + (published ? "publicados" : "ficticios") + " del Observatorio no lo necesitan."}
           close={() => {
             if (invited) location.hash = path(view, "actual");
             open(null);

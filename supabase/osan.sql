@@ -23,8 +23,8 @@ create table if not exists osan_audit (
   id int generated always as identity primary key, at timestamptz not null default now(),
   user_id uuid not null, email text not null, action text not null, base int, detail text not null default ''
 );
--- Choices for the open view. `atlas` off leaves the simulated Atlas out of it, so only the
--- published bases show. No row means on.
+-- Choices for the open pages. `atlas` off leaves the simulated Atlas out of the Observatorio,
+-- so only the published bases show. No row means on.
 create table if not exists osan_settings (name text primary key, value boolean not null);
 alter table osan_settings enable row level security;
 alter table osan_bases enable row level security;

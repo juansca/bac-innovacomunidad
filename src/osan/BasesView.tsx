@@ -101,7 +101,7 @@ function Publish({ base, onSaved }: { base: Base; onSaved: () => void }) {
   );
 }
 
-// Whether the open view also draws the simulated Atlas. Off leaves only the published bases.
+// Whether the Observatorio shows the simulated Atlas. Off leaves only the published bases.
 function AtlasSwitch() {
   const [on, setOn] = useState<boolean>();
   const [error, setError] = useState("");
@@ -112,8 +112,8 @@ function AtlasSwitch() {
   }, []);
   async function change() {
     const ask = on
-      ? "¿Quitar los datos simulados del Atlas de la vista pública? Quedarán solo las bases publicadas."
-      : "¿Mostrar también los datos simulados del Atlas en la vista pública?";
+      ? "¿Quitar los datos simulados del Observatorio? El público verá solo las bases publicadas."
+      : "¿Volver a mostrar los datos simulados del Atlas en el Observatorio?";
     if (!confirm(ask)) return;
     try {
       setOn((await api("/bases?atlas=" + (on ? 0 : 1), { method: "PUT" })).atlas);
@@ -124,8 +124,8 @@ function AtlasSwitch() {
   }
   return (
     <label className={s.note}>
-      <input type="checkbox" checked={on ?? true} disabled={on === undefined} onChange={change} /> Mostrar también los
-      datos simulados del Atlas en la vista pública {error && <span className={s.error} role="alert">{error}</span>}
+      <input type="checkbox" checked={on ?? true} disabled={on === undefined} onChange={change} /> Mostrar los datos
+      simulados del Atlas en el Observatorio {error && <span className={s.error} role="alert">{error}</span>}
     </label>
   );
 }
