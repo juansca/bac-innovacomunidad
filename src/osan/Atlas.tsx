@@ -74,7 +74,7 @@ function Filter({
 
 const latest = atlasWaves.length - 1;
 
-export function Atlas({ view, area }: { view: Audience; area: Area }) {
+export function Atlas({ view, area, study }: { view: Audience; area: Area; study?: import("./StudyOverlay").StudyMapState }) {
   const bank = view === "banco-demo";
   const history = area === "historia";
   const cross = area === "cruces";
@@ -151,12 +151,13 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
   const summary = sums[wave];
   const scope = locality || (age ? "Red filtrada" : "Red completa");
   const select = useCallback((id: string) => {
+    study?.clearSelection();
     pick(id);
     expand(false);
     open(null);
     if (window.matchMedia("(max-width: 900px)").matches)
       requestAnimationFrame(() => document.getElementById("atlas-summary")?.scrollIntoView());
-  }, []);
+  }, [study]);
   function onMap(m: AtlasMetric) {
     if (m.id !== mapMetric.id) setFilter(undefined);
     setMetric(m);
@@ -319,7 +320,7 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
                 selected={selected}
               />
             ) : (
-              <section className={s.panel} aria-label="Mapa de comedores">
+              <section className={s.panel} aria-label={study ? "Mapa de comedores y estudios" : "Mapa de comedores"}>
                 <AtlasLayers metric={metric} change={onMap} />
                 {history && (
                   <Timeline
@@ -334,13 +335,14 @@ export function Atlas({ view, area }: { view: Audience; area: Area }) {
                 )}
                 <div className={s.canvas}>
                   <AtlasMap
-                    colors={frame.colors}
-                    extent={frame.points}
-                    points={points}
-                    selectedId={active ?? null}
-                    onSelect={select}
-                  />
-                  {!points.length && (
+                    colors={study ? [...frame.colors, ...study.colors] : frame.colors}
+                    extent={study ? [...frame.points.map((p) => ({ ...p, id: `atlas:${p.id}` })), ...study.extent.map((p) => ({ ...p, id: `study:${p.id}` }))] : frame.points}
+                    points={study ? [...points.map((p) => ({ ...p, id: `atlas:${p.id}`, name: `Atlas · ${p.name}` })), ...study.points.map((p) => ({ ...p, id: `study:${p.id}`, name: `Estudio · ${p.name}` }))] : points}
+                    selectedId={study?.selectedId ? `study:${study.selectedId}` : active ? (study ? `atlas:${active}` : active) : null}
+                    onSelect={(id) => { if (!study) select(id); else if (id.startsWith("study:")) { pick(null); study.onSelect(id.slice(6)); } else if (id.startsWith("atlas:")) { study.clearSelection(); select(id.slice(6)); } }}
+                    mixedSources={!!study}
+                    />
+                  {!points.length && !study?.points.length && (
                     <button className={s.noPoints} onClick={() => setFilter(undefined)}>
                       Sin puntos visibles · Mostrar todos
                     </button>

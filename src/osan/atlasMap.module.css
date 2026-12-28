@@ -61,10 +61,10 @@
   filter: saturate(0.82) brightness(1.16);
 }
 .canvas :global(.leaflet-marker-pane) {
-  z-index: 2;
+  z-index: 600;
 }
 .canvas :global(.leaflet-tooltip-pane) {
-  z-index: 3;
+  z-index: 650;
 }
 .canvas :global(.leaflet-tooltip) {
   white-space: nowrap;

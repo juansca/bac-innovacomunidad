@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { db, guarded, reply } from "@/osan/access";
-import { detail, ingest, layer, listBases, removeBase } from "@/osan/bases";
+import { detail, ingest, layer, listBases, publish, removeBase } from "@/osan/bases";
 
 export const runtime = "nodejs";
 // Vercel rejects request bodies over 4.5 MB.
@@ -33,4 +33,11 @@ export function POST(req: NextRequest) {
 
 export function DELETE(req: NextRequest) {
   return guarded(req, "cargar", (who) => removeBase(db(), who, req.nextUrl.searchParams.get("base")));
+}
+
+// Which variables the open view shows. The body is the full list of variable ids.
+export function PUT(req: NextRequest) {
+  return guarded(req, "publicar", async (who) =>
+    publish(db(), who, req.nextUrl.searchParams.get("base"), await req.json().catch(() => null)),
+  );
 }

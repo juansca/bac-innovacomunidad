@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, test } from "vitest";
 import { readLog } from "./audit";
-import { detail, ingest, layer, listBases, parseCsv, removeBase } from "./bases";
+import { detail, ingest, layer, listBases, parseCsv, publicBases, publicDetail, publicLayer, publish, removeBase } from "./bases";
 import type { Member } from "./permissions";
 
 const csv =
@@ -80,4 +80,28 @@ test("stores only ciphertext, serves one variable at a time and logs every consu
     ].map(([action, detail]) => [admin.email, action, base.id, detail]),
   );
   expect(JSON.stringify(log)).not.toMatch(/Femenino|Edad/);
+});
+
+test("the open view shows only what an admin published", async () => {
+  process.env.OSAN_DATA_KEY = key("1");
+  const db = new PGlite();
+  await db.exec(readFileSync("supabase/osan.sql", "utf8"));
+  const { id } = await ingest(db, admin, "Estudio.csv", csv);
+  expect(await publicBases(db)).toEqual([]);
+  expect(await publicLayer(db, id, 0)).toEqual([]);
+  expect(await publicDetail(db, id, 0)).toEqual([]);
+
+  await expect(publish(db, admin, id, [9])).rejects.toThrow();
+  await expect(publish(db, admin, id, "1")).rejects.toThrow();
+  await expect(publish(db, admin, id + 1, [1])).rejects.toThrow();
+  expect(await publish(db, admin, id, [1, 1])).toEqual({ id, published: [1] });
+  expect((await listBases(db))[0].published).toEqual([1]);
+  expect((await publicBases(db)).map((b) => b.variables.map((v) => v.label))).toEqual([["Sexo"]]);
+  expect(await publicLayer(db, id, 1)).toHaveLength(29);
+  expect(await publicLayer(db, id, 0)).toEqual([]);
+  expect((await publicDetail(db, id, 0)).map((v) => v.label)).toEqual(["Sexo"]);
+
+  await publish(db, admin, id, []);
+  expect(await publicBases(db)).toEqual([]);
+  expect((await readLog(db)).filter((r) => r.action === "publicar").map((r) => r.detail)).toEqual(["0 variables", "1 variables"]);
 });

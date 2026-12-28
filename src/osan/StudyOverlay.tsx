@@ -5,14 +5,15 @@ import { api } from "./session";
 import { layerKey, mapLayer, parsePointKey } from "./studyLayers";
 import type { LayerSpec, StudyBase, StudyRow } from "./studyLayers";
 import s from "./bases.module.css";
+export type StudyMapState = { points: readonly import("./mapGroups").AtlasPoint[]; extent: readonly import("./mapGroups").AtlasPoint[]; colors: readonly string[]; selectedId: string | null; onSelect: (id: string) => void; clearSelection: () => void };
 type Choice = { search: string; hidden: string[]; variableId: number | null };
 type Prefs = { owner: string; choices: Record<string, Choice>; layers: LayerSpec[]; next: number };
 type Result = { rows: StudyRow[]; error?: string };
 type Fact = { label: string; dimension: string; value: string | number | null };
-const storageKey = "osan-study-overlay-v1";
+const defaultStorageKey = "osan-study-overlay-v1";
 const blankChoice = (): Choice => ({ search: "", hidden: [], variableId: null });
 const blankPrefs = (owner: string): Prefs => ({ owner, choices: {}, layers: [], next: 1 });
-function readPrefs(owner: string, bases: StudyBase[]): Prefs {
+function readPrefs(owner: string, bases: StudyBase[], storageKey: string): Prefs {
   try {
     const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
     if (!raw || raw.owner !== owner) return blankPrefs(owner);
@@ -34,14 +35,14 @@ function readPrefs(owner: string, bases: StudyBase[]): Prefs {
     return { owner, choices, layers, next: Math.max(1, ...layers.map((l) => l.number + 1)) };
   } catch { return blankPrefs(owner); }
 }
-export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: string }) {
+export function StudyOverlay({ bases, owner, source = api, storageKey = defaultStorageKey, renderMap }: { bases: StudyBase[]; owner: string; source?: (path: string) => Promise<unknown>; storageKey?: string; renderMap?: (state: StudyMapState) => import("react").ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(() => blankPrefs(owner));
-  const [loaded, setLoaded] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<{ owner: string; storageKey: string; bases: StudyBase[] } | null>(null); const loaded = loadedFor?.owner === owner && loadedFor?.storageKey === storageKey && loadedFor?.bases === bases;
   const [selected, setSelected] = useState<string | null>(null);
   const [batch, setBatch] = useState<{ key: string; results: Record<string, Result> }>({ key: "", results: {} });
   const [details, setDetails] = useState<{ id: string; facts: Fact[]; error?: string }>({ id: "", facts: [] });
-  useEffect(() => { setPrefs(readPrefs(owner, bases)); setLoaded(true); setSelected(null); }, [owner, bases]);
-  useEffect(() => { if (loaded && prefs.owner === owner) { try { sessionStorage.setItem(storageKey, JSON.stringify(prefs)); } catch {} } }, [loaded, owner, prefs]);
+  useEffect(() => { setPrefs(readPrefs(owner, bases, storageKey)); setLoadedFor({ owner, storageKey, bases }); setSelected(null); }, [owner, bases, storageKey]);
+  useEffect(() => { if (loaded && prefs.owner === owner) { try { sessionStorage.setItem(storageKey, JSON.stringify(prefs)); } catch {} } }, [loaded, owner, prefs, storageKey]);
   const valid = useMemo(() => prefs.layers.flatMap((layer) => { const base = bases.find((b) => b.id === layer.baseId); const variable = base?.variables.find((v) => v.id === layer.variableId); return base && variable ? [{ layer, base, variable }] : []; }), [bases, prefs.layers]);
   const batchKey = JSON.stringify([owner, valid.filter(({ layer }) => layer.visible).map(({ layer }) => [layer.baseId, layer.variableId, layer.number])]);
   useEffect(() => {
@@ -51,14 +52,14 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
     Promise.all(active.map(async ({ layer }) => {
       const key = layerKey(layer.baseId, layer.variableId);
       try {
-        const data: unknown = await api(`/bases?base=${layer.baseId}&variable=${layer.variableId}`);
+        const data: unknown = await source(`/bases?base=${layer.baseId}&variable=${layer.variableId}`);
         if (!Array.isArray(data)) throw new Error("Respuesta inválida");
         const rows: StudyRow[] = data.filter((r) => r && typeof r === "object");
         return [key, { rows }] as const;
       } catch (e) { return [key, { rows: [], error: e instanceof Error ? e.message : "No se pudo cargar" }] as const; }
     })).then((entries) => { if (!stale) setBatch({ key: batchKey, results: Object.fromEntries(entries) }); });
     return () => { stale = true; };
-  }, [batchKey, loaded, owner, prefs.owner, valid]);
+  }, [batchKey, loaded, owner, prefs.owner, valid, source]);
   const maps = useMemo(() => valid.map(({ layer, base, variable }) => { const result = loaded && prefs.owner === owner && batch.key === batchKey && layer.visible ? batch.results[layerKey(layer.baseId, layer.variableId)] : undefined; return { layer, base, variable, result, ...mapLayer(base, variable, layer, result?.rows ?? []) }; }), [valid, loaded, prefs.owner, owner, batch, batchKey]);
   const points = useMemo(() => maps.flatMap((m) => m.layer.visible ? m.points : []), [maps]);
   const colors = useMemo(() => [...new Set(maps.flatMap((m) => m.layer.visible ? m.legend.map((item) => item.color) : []))], [maps]);
@@ -73,9 +74,9 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
     if (!detailToken) return;
     const parsed = parsePointKey(detailToken); if (!parsed) return;
     let stale = false;
-    api(`/bases?base=${parsed.baseId}&point=${parsed.row}`).then((data) => { if (!stale) setDetails({ id: detailToken, facts: Array.isArray(data) ? data : [], error: Array.isArray(data) ? undefined : "Respuesta inválida" }); }).catch((e) => { if (!stale) setDetails({ id: detailToken, facts: [], error: e instanceof Error ? e.message : "No se pudo cargar" }); });
+    source(`/bases?base=${parsed.baseId}&point=${parsed.row}`).then((data) => { if (!stale) setDetails({ id: detailToken, facts: Array.isArray(data) ? data : [], error: Array.isArray(data) ? undefined : "Respuesta inválida" }); }).catch((e) => { if (!stale) setDetails({ id: detailToken, facts: [], error: e instanceof Error ? e.message : "No se pudo cargar" }); });
     return () => { stale = true; };
-  }, [detailToken]);
+  }, [detailToken, source]);
   const select = useCallback((id: string) => { setDetails({ id: "", facts: [] }); setSelected((now) => now === id ? null : id); }, []);
   const changeChoice = (baseId: number, patch: Partial<Choice>) => setPrefs((p) => ({ ...p, choices: { ...p.choices, [baseId]: { ...(p.choices[baseId] ?? blankChoice()), ...patch } } }));
   const toggleDimension = (baseId: number, dimension: string) => setPrefs((p) => { const c = p.choices[baseId] ?? blankChoice(); const hidden = c.hidden.includes(dimension) ? c.hidden.filter((d) => d !== dimension) : [...c.hidden, dimension]; return { ...p, choices: { ...p.choices, [baseId]: { ...c, hidden } } }; });
@@ -114,15 +115,15 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
           {chosen && !options.some((v) => v.id === chosen.id) && <option value={chosen.id}>{chosen.label} (fuera del filtro)</option>}
           {options.map((v) => <option key={v.id} value={v.id}>{v.dimension} · {v.label}</option>)}
         </select>
-        <button type="button" className={s.upload} style={{ opacity: !chosen || !!already || prefs.layers.length >= 8 ? 0.5 : 1 }} disabled={!chosen || !!already || prefs.layers.length >= 8} onClick={() => addLayer(base)}>Agregar al mapa</button>
+        <button type="button" className={s.overlayAdd}  disabled={!chosen || !!already || prefs.layers.length >= 8} onClick={() => addLayer(base)}>Agregar al mapa</button>
         </fieldset>
         );
     })}
     </div>
-    <div className={s.grid}>
-    <div className={s.canvas}>
-    <AtlasMap wide noun="registros" points={points} extent={extent} colors={colors} selectedId={detailToken} onSelect={select} />
-<p>Al acercar el mapa, el número de un punto individual identifica la capa. Los grupos cuentan registros, no hogares únicos; pueden combinar capas. Consulte cada leyenda por separado.</p>
+    <div className={renderMap ? undefined : s.grid}>
+    <div className={renderMap ? undefined : s.canvas}>
+      {renderMap ? renderMap({ points, extent, colors, selectedId: detailToken, onSelect: select, clearSelection: () => setSelected(null) }) : <AtlasMap wide noun="registros" points={points} extent={extent} colors={colors} selectedId={detailToken} onSelect={select} />}
+<p>Al acercar el mapa, el número de un punto de estudio identifica la capa. {renderMap ? "En los grupos, los números son comedores Atlas / marcas de estudio; una misma ficha puede aportar una marca por cada capa en la que aparece. Los registros no son hogares únicos y pueden combinar capas." : "Los grupos cuentan registros, no hogares únicos; pueden combinar capas."} Consulte cada leyenda por separado.</p>
     </div>
     <aside className={s.side}>
     <h2>Capas</h2>
@@ -132,7 +133,7 @@ export function StudyOverlay({ bases, owner }: { bases: StudyBase[]; owner: stri
       return (
         <section key={key}>
         <h3><label><input type="checkbox" checked={m.layer.visible} onChange={(e) => setVisibility(key, e.target.checked)} /> Capa {m.layer.number}: {m.base.name} · {m.variable.label}</label></h3>
-        <button type="button" className={s.chip} onClick={() => removeLayer(key)}>Quitar capa</button>
+        <button type="button" className={s.overlayRemove} onClick={() => removeLayer(key)}>Quitar capa</button>
           {m.layer.visible && batch.key !== batchKey && <p>Cargando capa…</p>}
           {m.layer.visible && m.result?.error && <p role="alert">{m.result.error}</p>}
           {m.layer.visible && m.result && !m.result.error && <>

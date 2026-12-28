@@ -7,6 +7,8 @@ create table if not exists osan_bases (
   name text not null, at timestamptz not null default now(), total int not null,
   key text not null, variables text not null
 );
+-- Variable ids an admin chose to show in the open view. Empty means the base is not published.
+alter table osan_bases add column if not exists published int[] not null default '{}';
 create table if not exists osan_points (
   base int not null references osan_bases(id) on delete cascade, n int not null,
   key text not null, data text not null, primary key (base, n)

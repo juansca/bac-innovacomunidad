@@ -10,6 +10,8 @@ export const permissions = {
   consultar: ["lector", "admin"],
   // Upload and remove bases.
   cargar: ["admin"],
+  // Choose which variables the open view shows.
+  publicar: ["admin"],
   // Give and remove access, and read the access log.
   administrar: ["admin"],
 } as const satisfies Record<string, readonly Role[]>;

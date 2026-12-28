@@ -47,7 +47,7 @@ function subscribeView(notify: () => void) {
   return () => window.removeEventListener("hashchange", notify);
 }
 
-export default function Observatory() {
+export default function Observatory({ study }: { study?: import("./StudyOverlay").StudyMapState } = {}) {
   const mode = useSyncExternalStore(
     subscribeView,
     () => location.hash,
@@ -56,7 +56,7 @@ export default function Observatory() {
   // Both experiences are demonstrations. Hash navigation is not authentication.
   if (mode === "#carga") return <Workspace publicOnly={false} />;
   if (mode === "#muestra") return <Workspace key="sample" publicOnly />;
-  return <Atlas {...route(mode)} />;
+  return <Atlas {...route(mode)} study={study} />;
 }
 
 async function load(date: string, publicOnly: boolean): Promise<Payload> {

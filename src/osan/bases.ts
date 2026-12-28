@@ -178,10 +178,10 @@ export async function ingest(db: Db, who: Member, name: string, text: string) {
 
 export async function listBases(db: Db) {
   const { rows } = await db.query(
-    "SELECT id, name, at, total, key, variables, (SELECT count(*)::int FROM osan_points WHERE base = b.id) AS located FROM osan_bases b ORDER BY id",
+    "SELECT id, name, at, total, key, variables, published, (SELECT count(*)::int FROM osan_points WHERE base = b.id) AS located FROM osan_bases b ORDER BY id",
   );
   return rows.map(({ key, variables, ...b }) => ({
-    ...(b as { id: number; name: string; at: Date; total: number; located: number }),
+    ...(b as { id: number; name: string; at: Date; total: number; located: number; published: number[] }),
     variables: unseal(key, variables, "variables") as Variable[],
   }));
 }
@@ -229,4 +229,55 @@ export async function removeBase(db: Db, who: Member, base: unknown) {
      ${LOG} SELECT $2::uuid, $3::text, 'quitar', id, name FROM d`,
     [whole(base), who.id, who.email],
   );
+}
+
+// The admin's explicit choice of what the open view shows, as the full list of variable
+// ids. An empty list takes the base out of the open view.
+export async function publish(db: Db, who: Member, base: unknown, ids: unknown) {
+  const id = whole(base);
+  if (!Array.isArray(ids)) throw new InputError("Consulta inválida.");
+  const chosen = [...new Set(ids.map(whole))].sort((x, y) => x - y);
+  const found = (await listBases(db)).find((b) => b.id === id);
+  if (!found || chosen.some((v) => !found.variables.some((known) => known.id === v)))
+    throw new InputError("Base o variable inexistente.");
+  await db.query(
+    `WITH u AS (UPDATE osan_bases SET published = $2::int[] WHERE id = $1::int RETURNING id)
+     ${LOG} SELECT $3::uuid, $4::text, 'publicar', id, $5::text FROM u`,
+    [id, chosen, who.id, who.email, chosen.length + " variables"],
+  );
+  return { id, published: chosen };
+}
+
+// Open view, no session. Nothing leaves without being in `published`: the catalog lists only
+// published variables, and the layer and the record check the list again in their own query.
+export async function publicBases(db: Db) {
+  return (await listBases(db)).flatMap(({ id, name, total, located, variables, published }) =>
+    published.length ? [{ id, name, total, located, variables: variables.filter((v) => published.includes(v.id)) }] : [],
+  );
+}
+export async function publicLayer(db: Db, base: number, variable: number) {
+  const v = whole(variable);
+  const { rows } = await db.query(
+    `SELECT p.n, p.key, p.data FROM osan_points p JOIN osan_bases b ON b.id = p.base
+     WHERE p.base = $1::int AND $2::int = ANY(b.published) ORDER BY p.n`,
+    [whole(base), v],
+  );
+  return rows.map(({ n, key, data }) => {
+    const { lat, lng, vals } = unseal(key, data, String(n)) as Point;
+    return { n: n as number, lat, lng, value: vals[v] ?? null };
+  });
+}
+export async function publicDetail(db: Db, base: number, n: number) {
+  const at = whole(n);
+  const { rows } = await db.query(
+    `SELECT b.key AS base_key, b.variables, b.published, p.key, p.data
+     FROM osan_points p JOIN osan_bases b ON b.id = p.base WHERE p.base = $1::int AND p.n = $2::int`,
+    [whole(base), at],
+  );
+  if (!rows[0]) throw new InputError("Registro inexistente.");
+  const { vals } = unseal(rows[0].key, rows[0].data, String(at)) as Point;
+  return (unseal(rows[0].base_key, rows[0].variables, "variables") as Variable[])
+    .filter((v) => (rows[0].published as number[]).includes(v.id))
+    .map((v) => ({ label: v.label, dimension: v.dimension, value: vals[v.id] }))
+    .filter((v) => v.value !== null);
 }
