@@ -248,8 +248,8 @@ export async function publish(db: Db, who: Member, base: unknown, ids: unknown) 
   return { id, published: chosen };
 }
 
-// Whether the open view also draws the simulated Atlas under the published bases. On until
-// an admin turns it off.
+// Whether the Observatorio shows the simulated Atlas. On until an admin turns it off; then the
+// open pages show only the published bases.
 export async function publicAtlas(db: Db) {
   return ((await db.query("SELECT value FROM osan_settings WHERE name = 'atlas'")).rows[0]?.value ?? true) as boolean;
 }

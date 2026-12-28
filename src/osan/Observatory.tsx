@@ -14,6 +14,7 @@ import { readDemo, resetBrowser } from "./browser";
 import seed from "./seed.json";
 import { Atlas } from "./Atlas";
 import { route, Partners, OsanMark, PoweredBy } from "./AtlasAudience";
+import { PublicStudy, usePublicView } from "./PublicStudy";
 
 const nav = {
   overview: ["Resumen", "Panorama de la red"],
@@ -53,6 +54,12 @@ export default function Observatory({ study }: { study?: import("./StudyOverlay"
     () => location.hash,
     () => "",
   );
+  // Drawn under the open study page (`study`), the admin's choice is already known there.
+  const { view, source } = usePublicView(study ? null : "/api/osan/public-study");
+  // Wait for the choice, so simulated data never shows where an admin turned it off.
+  if (!study && view === undefined) return null;
+  if (view && !view.atlas)
+    return <Atlas {...route(mode)} published={<PublicStudy view={view} source={source} storageKey="osan-vista-publica-v1" />} />;
   // Both experiences are demonstrations. Hash navigation is not authentication.
   if (mode === "#carga") return <Workspace publicOnly={false} />;
   if (mode === "#muestra") return <Workspace key="sample" publicOnly />;
