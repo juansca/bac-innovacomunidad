@@ -240,7 +240,7 @@ export function Atlas({ view, area, study }: { view: Audience; area: Area; study
                   modelado: "Modelado",
                 }[area]
               }
-              <span>Datos simulados</span>
+              <span>{study ? "Atlas simulado · Estudio real" : "Datos simulados"}</span>
             </h1>
           </div>
           <div className={s.filters}>

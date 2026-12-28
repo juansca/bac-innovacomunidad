@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, test } from "vitest";
 import { readLog } from "./audit";
-import { detail, ingest, layer, listBases, parseCsv, publicBases, publicDetail, publicLayer, publish, removeBase } from "./bases";
+import { detail, ingest, layer, listBases, parseCsv, publicAtlas, publicBases, publicDetail, publicLayer, publish, removeBase, showAtlas } from "./bases";
 import type { Member } from "./permissions";
 
 const csv =
@@ -103,5 +103,13 @@ test("the open view shows only what an admin published", async () => {
 
   await publish(db, admin, id, []);
   expect(await publicBases(db)).toEqual([]);
+
+  expect(await publicAtlas(db)).toBe(true);
+  await expect(showAtlas(db, admin, "no")).rejects.toThrow();
+  expect(await showAtlas(db, admin, "0")).toEqual({ atlas: false });
+  expect(await publicAtlas(db)).toBe(false);
+  await showAtlas(db, admin, "1");
+  expect(await publicAtlas(db)).toBe(true);
+  expect((await readLog(db)).filter((r) => r.action === "vista").map((r) => r.detail)).toEqual(["con datos simulados", "sin datos simulados"]);
   expect((await readLog(db)).filter((r) => r.action === "publicar").map((r) => r.detail)).toEqual(["0 variables", "1 variables"]);
 });

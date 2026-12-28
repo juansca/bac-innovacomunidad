@@ -23,12 +23,16 @@ create table if not exists osan_audit (
   id int generated always as identity primary key, at timestamptz not null default now(),
   user_id uuid not null, email text not null, action text not null, base int, detail text not null default ''
 );
+-- Choices for the open view. `atlas` off leaves the simulated Atlas out of it, so only the
+-- published bases show. No row means on.
+create table if not exists osan_settings (name text primary key, value boolean not null);
+alter table osan_settings enable row level security;
 alter table osan_bases enable row level security;
 alter table osan_points enable row level security;
 alter table osan_members enable row level security;
 alter table osan_audit enable row level security;
 do $$ begin
   if exists (select from pg_roles where rolname = 'anon') then
-    revoke all on osan_bases, osan_points, osan_members, osan_audit from anon, authenticated;
+    revoke all on osan_bases, osan_points, osan_members, osan_audit, osan_settings from anon, authenticated;
   end if;
 end $$;
