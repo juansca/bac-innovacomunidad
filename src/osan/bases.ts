@@ -248,6 +248,22 @@ export async function publish(db: Db, who: Member, base: unknown, ids: unknown) 
   return { id, published: chosen };
 }
 
+// Whether the open view also draws the simulated Atlas under the published bases. On until
+// an admin turns it off.
+export async function publicAtlas(db: Db) {
+  return ((await db.query("SELECT value FROM osan_settings WHERE name = 'atlas'")).rows[0]?.value ?? true) as boolean;
+}
+export async function showAtlas(db: Db, who: Member, on: unknown) {
+  if (on !== "1" && on !== "0") throw new InputError("Consulta inválida.");
+  await db.query(
+    `WITH s AS (INSERT INTO osan_settings(name, value) VALUES ('atlas', $1::boolean)
+       ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value)
+     ${LOG} VALUES ($2::uuid, $3::text, 'vista', NULL, $4::text)`,
+    [on === "1", who.id, who.email, on === "1" ? "con datos simulados" : "sin datos simulados"],
+  );
+  return { atlas: on === "1" };
+}
+
 // Open view, no session. Nothing leaves without being in `published`: the catalog lists only
 // published variables, and the layer and the record check the list again in their own query.
 export async function publicBases(db: Db) {

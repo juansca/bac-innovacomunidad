@@ -1,8 +1,9 @@
 import { createHmac } from "node:crypto";
 import type { StudyBase, StudyRow } from "./studyLayers";
 // `list` must return only what is published (publicBases in bases.ts): that catalog is the
-// allowlist. A base or a variable outside it answers 404.
-export type PublicStudyReader = { list: () => Promise<StudyBase[]>; layer: (base: number, variable: number) => Promise<unknown>; detail: (base: number, point: number) => Promise<unknown> };
+// allowlist. A base or a variable outside it answers 404. `atlas` tells the page whether to
+// draw the simulated Atlas too.
+export type PublicStudyReader = { list: () => Promise<StudyBase[]>; atlas: () => Promise<boolean>; layer: (base: number, variable: number) => Promise<unknown>; detail: (base: number, point: number) => Promise<unknown> };
 export type PublicStudyResult = { status: 200; data: unknown } | { status: 400 | 404 };
 const parseId = (value: string | null): number | null => {
   if (value === null || !/^[0-9]+$/.test(value)) return null;
@@ -45,7 +46,7 @@ export async function readPublicStudy(q: URLSearchParams, reader: PublicStudyRea
   q.forEach((_value, key) => { if (!["base", "variable", "point"].includes(key) || q.getAll(key).length !== 1) invalid = true; });
   if (invalid) return { status: 400 };
   const b = q.get("base"), v = q.get("variable"), p = q.get("point");
-  if (b === null && v === null && p === null) return { status: 200, data: await reader.list() };
+  if (b === null && v === null && p === null) return { status: 200, data: { bases: await reader.list(), atlas: await reader.atlas() } };
   if (b === null || (v === null) === (p === null)) return { status: 400 };
   const baseId = parseId(b);
   if (baseId === null) return { status: 400 };

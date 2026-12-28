@@ -49,8 +49,10 @@ function BasePicker({
   base,
   onChange,
   areas,
+  mixed,
 }: {
   areas?: boolean;
+  mixed?: boolean;
   base: MapProvider;
   onChange: (b: MapProvider) => void;
 }) {
@@ -111,7 +113,9 @@ function BasePicker({
         <p>
           {areas
             ? "Las bases externas muestran cartografía de referencia. No son mediciones ambientales."
-            : "Las bases son reales. Los puntos y los indicadores, incluidos los ambientales, son simulados."}
+            : mixed
+              ? "Las bases son reales. Los comedores y los indicadores son simulados. Los registros del estudio son reales, con la posición corrida."
+              : "Las bases son reales. Los puntos y los indicadores, incluidos los ambientales, son simulados."}
         </p>
       </div>
     </details>
@@ -370,7 +374,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
       <div
         ref={ref}
         className={css.canvas}
-        aria-label={province ? "Mapa de entrevistas por área" : "Mapa de " + noun + (wide ? "" : " simulados")}
+        aria-label={province ? "Mapa de entrevistas por área" : mixedSources ? "Mapa de comedores simulados y registros del estudio" : "Mapa de " + noun + (wide ? "" : " simulados")}
         role="region"
         onFocus={() => engine?.map.scrollWheelZoom.enable()}
         onBlur={() => engine?.map.scrollWheelZoom.disable()}
@@ -381,7 +385,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
         </span>
       )}
       <div className={css.layers}>
-        {(!regional || regional.connected) && <BasePicker areas={province} base={base} onChange={setBase} />}
+        {(!regional || regional.connected) && <BasePicker areas={province} mixed={mixedSources} base={base} onChange={setBase} />}
         {!regional && (
           <button
             type="button"
@@ -452,7 +456,7 @@ export function AtlasMap({ points, extent, colors, selectedId, onSelect, regiona
       )}
       <div className={css.credits}>
         {errorBase === base.id && <div role="status">La base no cargó por completo. Probá otra.</div>}
-        <b>{province ? "Áreas agrupadas · Georef / IGN" : wide ? "Posiciones desplazadas" : "Puntos simulados"}</b>
+        <b>{province ? "Áreas agrupadas · Georef / IGN" : mixedSources ? "Comedores simulados · Registros del estudio reales, con posición corrida" : wide ? "Posiciones desplazadas" : "Puntos simulados"}</b>
         {!grouped && " · Pueden superponerse"}
         {zoom > base.maxNativeZoom && " · Base ampliada"}
         {base.credits.map((c) => (

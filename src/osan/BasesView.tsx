@@ -101,6 +101,35 @@ function Publish({ base, onSaved }: { base: Base; onSaved: () => void }) {
   );
 }
 
+// Whether the open view also draws the simulated Atlas. Off leaves only the published bases.
+function AtlasSwitch() {
+  const [on, setOn] = useState<boolean>();
+  const [error, setError] = useState("");
+  useEffect(() => {
+    api("/public-study")
+      .then((d) => setOn(d.atlas !== false))
+      .catch((e) => setError(e.message));
+  }, []);
+  async function change() {
+    const ask = on
+      ? "¿Quitar los datos simulados del Atlas de la vista pública? Quedarán solo las bases publicadas."
+      : "¿Mostrar también los datos simulados del Atlas en la vista pública?";
+    if (!confirm(ask)) return;
+    try {
+      setOn((await api("/bases?atlas=" + (on ? 0 : 1), { method: "PUT" })).atlas);
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  return (
+    <label className={s.note}>
+      <input type="checkbox" checked={on ?? true} disabled={on === undefined} onChange={change} /> Mostrar también los
+      datos simulados del Atlas en la vista pública {error && <span className={s.error} role="alert">{error}</span>}
+    </label>
+  );
+}
+
 export function Bases({ signIn }: { signIn: () => void }) { const { me, ready } = useSession(); return <BasesContent key={ready ? (me?.email ?? "anonymous") : "locked"} signIn={signIn} />; }
 function BasesContent({ signIn }: { signIn: () => void }) {
   const { me, ready, may } = useSession();
@@ -241,6 +270,7 @@ function BasesContent({ signIn }: { signIn: () => void }) {
       )}
       {error && <p className={s.error} role="alert">{error}</p>}
       {ready && bases && !bases.length && <p className={s.note}>Todavía no hay bases cargadas.</p>}
+      {may("publicar") && <AtlasSwitch />}
       {may("publicar") && bases?.map((b) => <Publish key={b.id} base={b} onSaved={refresh} />)}
         {ready && me && bases && bases.length > 0 && <input type="button" className={s.upload} onClick={() => setOverlay((v) => !v)} value={overlay ? "Vista individual" : "Vista de capas"} />}
         {ready && me && bases && bases.length > 0 && overlay && <StudyOverlay owner={me.email} bases={bases} />}

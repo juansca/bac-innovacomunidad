@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/osan/access";
-import { publicBases, publicLayer, publicDetail } from "@/osan/bases";
+import { publicAtlas, publicBases, publicLayer, publicDetail } from "@/osan/bases";
 import { InputError } from "@/osan/commands";
 import { readPublicStudy } from "@/osan/publicStudyService";
 
@@ -14,6 +14,7 @@ export async function GET(req: NextRequest) {
   try {
     const result = await readPublicStudy(req.nextUrl.searchParams, {
       list: () => publicBases(db()),
+      atlas: () => publicAtlas(db()),
       layer: (base, variable) => publicLayer(db(), base, variable),
       detail: (base, point) => publicDetail(db(), base, point),
       }, process.env.OSAN_DATA_KEY ?? "");

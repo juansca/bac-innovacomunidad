@@ -5,6 +5,7 @@ import { fixtureBases, api } from "./StudyOverlayFixture";
 const q = (value: string) => new URLSearchParams(value);
 const reader = () => ({
   list: vi.fn(async () => fixtureBases),
+  atlas: vi.fn(async () => false),
   layer: vi.fn(async (base: number, variable: number) => api(`?base=${base}&variable=${variable}`)),
   detail: vi.fn(async (base: number, point: number) => api(`?base=${base}&point=${point}`)),
 });
@@ -13,7 +14,7 @@ const metres = (a: StudyRow, b: StudyRow) => Math.hypot((a.lat - b.lat) * 111320
 describe("public study service", () => {
   it("lists what the reader publishes and nothing outside it", async () => {
     const r = { ...reader(), list: vi.fn(async () => [fixtureBases[0]]) };
-    expect(await readPublicStudy(q(""), r, "s")).toEqual({ status: 200, data: [fixtureBases[0]] });
+    expect(await readPublicStudy(q(""), r, "s")).toEqual({ status: 200, data: { bases: [fixtureBases[0]], atlas: false } });
     expect(await readPublicStudy(q("base=2&variable=8"), r, "s")).toEqual({ status: 404 });
     expect(await readPublicStudy(q("base=2&point=1"), r, "s")).toEqual({ status: 404 });
     expect(await readPublicStudy(q("base=1&variable=8"), r, "s")).toEqual({ status: 404 });
